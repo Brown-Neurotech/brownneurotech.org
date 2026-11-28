@@ -1,26 +1,36 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* Page layout: `max-w-page` and `px-gutter`, applied through <PageContainer>. */
+@theme {
+  --container-page: 100rem;
+  --spacing-gutter: clamp(24px, 5vw, 96px);
 }
 
+/* Decorative SVG animations. Draw-on paths need pathLength={1} and stroke-dasharray 1. */
+@theme {
+  --animate-trace-draw: trace-draw 1.4s cubic-bezier(0.65, 0, 0.35, 1) both;
+  --animate-dash-flow: dash-flow 0.6s linear infinite;
+  @keyframes trace-draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes dash-flow {
+    to {
+      stroke-dashoffset: -7;
+    }
+  }}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: #fcfdff;
+  color: #15191f;
 }
