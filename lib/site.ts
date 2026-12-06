@@ -9,7 +9,7 @@ export type ExternalLink = { label: string; href: string };
 export const SITE = {
   name: "Brown Neurotech",
   /** Public address. Link previews resolve their image URLs against it. */
-  url: "https://brownneurotech.org",
+  url: "https://brownneurotech.netlify.app",
   tagline: "A student-run neurotechnology organization at Brown University.",
   description:
     "Brown Neurotech is a student-run organization exploring neurotechnology and brain-computer interfaces through hands-on projects, workshops, and conversations with the people building the field.",
