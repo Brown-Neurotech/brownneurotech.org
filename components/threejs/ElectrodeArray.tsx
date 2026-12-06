@@ -9,6 +9,7 @@ import {
   mergeVertices,
 } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { emitGridPulse } from "@/components/ui/BackgroundRippleEffect";
+import { INTERACTIVE_FROM, type Stage } from "./stage";
 
 const MODEL_URL = "/models/microelectrode-array.glb";
 
@@ -21,17 +22,23 @@ const COLORS = {
   active: "#0755E9",
 };
 
-// Layer group names in the GLB, with their vertical offset in the exploded view.
-// Offsets are symmetric around the assembled bounding-box center so the model stays centered.
+// Layer group names in the GLB, bottom to top, with their vertical offset in the
+// exploded view. Offsets are wide enough that no layer overlaps the next, and are
+// symmetric around the assembled bounding-box centre so the model stays centred.
 // Shanks and collars are 12-sided, so thresholds below 30° outline every facet.
-const LAYERS = [
-  { name: "WireBundle", offset: -1.0, edgeThreshold: 0, outlineOpacity: 0, silhouette: false },
-  { name: "BondPads", offset: -0.5, edgeThreshold: 15, outlineOpacity: 0.6, silhouette: false },
-  { name: "Substrate", offset: 0, edgeThreshold: 30, outlineOpacity: 0.9, silhouette: false },
-  { name: "Insulation", offset: 0.3, edgeThreshold: 35, outlineOpacity: 0.9, silhouette: false },
-  { name: "ElectrodeShanks", offset: 0.6, edgeThreshold: 35, outlineOpacity: 0.9, silhouette: true },
-  { name: "RecordingTips", offset: 1.0, edgeThreshold: 0, outlineOpacity: 0, silhouette: false },
+export const LAYERS = [
+  { name: "WireBundle", label: "Wire bundle", offset: -2.75, edgeThreshold: 0, outlineOpacity: 0, silhouette: false },
+  { name: "BondPads", label: "Bond pads", offset: -1.75, edgeThreshold: 15, outlineOpacity: 0.6, silhouette: false },
+  { name: "Substrate", label: "Substrate", offset: -0.6, edgeThreshold: 30, outlineOpacity: 0.9, silhouette: false },
+  { name: "Insulation", label: "Insulation", offset: 0.3, edgeThreshold: 35, outlineOpacity: 0.9, silhouette: false },
+  { name: "ElectrodeShanks", label: "Electrode shanks", offset: 1.6, edgeThreshold: 35, outlineOpacity: 0.9, silhouette: true },
+  { name: "RecordingTips", label: "Recording tips", offset: 2.75, edgeThreshold: 0, outlineOpacity: 0, silhouette: false },
 ] as const;
+
+/** How much of the explode each layer waits before moving: outer layers lead. */
+const EXPLODE_STAGGER = 0.5;
+/** Widest a layer label is expected to be, in px, used to keep it on the canvas. */
+const LABEL_ROOM = 190;
 
 const SILHOUETTE_WIDTH = 0.012;
 const GRID_SIZE = 10;
@@ -51,6 +58,7 @@ type Electrode = {
 };
 
 type Layer = {
+  name: string;
   group: THREE.Object3D;
   baseY: number;
   offset: number;
@@ -62,7 +70,28 @@ type ElectrodeArrayProps = {
   selected: number | null;
   onSelect: (index: number | null) => void;
   reducedMotion: boolean;
+  /** Camera state shared with the rest of the scene (brain, zoom, pan). */
+  stage: React.RefObject<Stage>;
+  /** Called once the model has loaded and is in the scene. */
+  onReady?: () => void;
+  /**
+   * Container of DOM labels laid over the canvas, one child per layer carrying
+   * `data-layer="<name>"`. They are moved beside their layer in the exploded view.
+   */
+  labels?: React.RefObject<HTMLElement | null>;
 };
+
+/** Eased position of one layer within the explode, so layers peel apart in turn. */
+function layerSpread(explode: number, index: number, count: number) {
+  const centre = (count - 1) / 2;
+  const wait = (1 - Math.abs(index - centre) / centre) * EXPLODE_STAGGER;
+  return THREE.MathUtils.smootherstep(explode * (1 + EXPLODE_STAGGER) - wait, 0, 1);
+}
+
+function placeLabel(element: HTMLElement, left: number, top: number, opacity: number) {
+  element.style.transform = `translate3d(${left.toFixed(1)}px, ${top.toFixed(1)}px, 0)`;
+  element.style.opacity = opacity.toFixed(3);
+}
 
 function flatMaterial(color: string) {
   return new THREE.MeshBasicMaterial({
@@ -207,6 +236,7 @@ function buildArray(scene: THREE.Object3D) {
     }
 
     layers.push({
+      name,
       group,
       baseY: group.position.y,
       offset,
@@ -222,6 +252,9 @@ export default function ElectrodeArray({
   selected,
   onSelect,
   reducedMotion,
+  stage,
+  onReady,
+  labels,
 }: ElectrodeArrayProps) {
   const { scene } = useGLTF(MODEL_URL);
   const array = useMemo(() => buildArray(scene), [scene]);
@@ -232,6 +265,9 @@ export default function ElectrodeArray({
     lastPulse: 0,
     explode: 0,
     fitted: false,
+    fit: 1,
+    spread: new Float32Array(LAYERS.length),
+    edge: new Float32Array(LAYERS.length * 3),
     highlight: new Float32Array(ELECTRODE_COUNT),
     activity: new Float32Array(ELECTRODE_COUNT),
     nextSpike: new Float32Array(ELECTRODE_COUNT).fill(-1),
@@ -241,6 +277,13 @@ export default function ElectrodeArray({
 
   useEffect(() => array.dispose, [array]);
 
+  const ready = useRef(onReady);
+  useEffect(() => {
+    ready.current?.();
+  }, []);
+
+  const interactive = () => stage.current.progress >= INTERACTIVE_FROM;
+
   useFrame(({ camera, size, clock, gl }, delta) => {
     const { model, electrodes, layers } = array;
     const m = motion.current;
@@ -248,12 +291,14 @@ export default function ElectrodeArray({
     const ease = (current: number, target: number, lambda: number) =>
       reducedMotion ? target : THREE.MathUtils.damp(current, target, lambda, delta);
 
+    if (!interactive()) m.hovered = null;
     gl.domElement.style.cursor = m.hovered === null ? "grab" : "pointer";
 
     m.explode = ease(m.explode, exploded ? 1 : 0, 4);
-    for (const layer of layers) {
-      layer.group.position.setY(layer.baseY + layer.offset * m.explode);
-    }
+    layers.forEach((layer, index) => {
+      m.spread[index] = layerSpread(m.explode, index, layers.length);
+      layer.group.position.setY(layer.baseY + layer.offset * m.spread[index]);
+    });
 
     for (let i = 0; i < ELECTRODE_COUNT; i++) {
       m.highlight[i] = ease(m.highlight[i], i === m.hovered || i === selected ? 1 : 0, 14);
@@ -291,29 +336,57 @@ export default function ElectrodeArray({
     let halfWidth = 0;
     let halfHeight = 0;
 
-    for (const layer of layers) {
+    layers.forEach((layer, index) => {
+      // Per layer, in camera space: right-most x, and the lowest and highest y.
+      let right = -Infinity;
+      let low = Infinity;
+      let high = -Infinity;
+
       for (const corner of layer.corners) {
         m.point
           .copy(corner)
-          .setY(corner.y + layer.offset * m.explode)
+          .setY(corner.y + layer.offset * m.spread[index])
           .applyMatrix4(model.matrixWorld)
+          // The stage pans the whole scene; fit the array as if it were centred.
+          .sub(stage.current.shift)
           .applyMatrix4(camera.matrixWorldInverse);
         halfWidth = Math.max(halfWidth, Math.abs(m.point.x));
         halfHeight = Math.max(halfHeight, Math.abs(m.point.y));
+        right = Math.max(right, m.point.x);
+        low = Math.min(low, m.point.y);
+        high = Math.max(high, m.point.y);
       }
-    }
+
+      m.edge.set([right, low, high], index * 3);
+    });
 
     const ortho = camera as THREE.OrthographicCamera;
     const fitZoom =
       Math.min(size.width / (2 * halfWidth), size.height / (2 * halfHeight)) * FILL;
 
     if (!m.fitted || reducedMotion) {
-      ortho.zoom = fitZoom;
+      m.fit = fitZoom;
       m.fitted = true;
     } else {
-      ortho.zoom = THREE.MathUtils.damp(ortho.zoom, fitZoom, fitZoom < ortho.zoom ? 10 : 3, delta);
+      m.fit = THREE.MathUtils.damp(m.fit, fitZoom, fitZoom < m.fit ? 10 : 3, delta);
     }
+    ortho.zoom = m.fit * stage.current.zoom;
     ortho.updateProjectionMatrix();
+
+    // Layer labels: beside each layer's right edge, fading in as the layers part.
+    if (labels?.current) {
+      const shown = interactive() ? THREE.MathUtils.smoothstep(m.explode, 0.55, 1) : 0;
+      layers.forEach((layer, index) => {
+        const element = labels.current?.querySelector<HTMLElement>(
+          `[data-layer="${layer.name}"]`,
+        );
+        if (!element) return;
+        const [right, low, high] = m.edge.subarray(index * 3, index * 3 + 3);
+        const left = Math.min(size.width / 2 + right * ortho.zoom + 10, size.width - LABEL_ROOM);
+        const top = size.height / 2 - ((low + high) / 2) * ortho.zoom;
+        placeLabel(element, left, top, shown);
+      });
+    }
   });
 
   // Waves travel outward from the array's on-screen center (the camera target)
@@ -340,6 +413,7 @@ export default function ElectrodeArray({
       <primitive
         object={array.model}
         onPointerMove={(event: ThreeEvent<PointerEvent>) => {
+          if (!interactive()) return;
           event.stopPropagation();
           const index = electrodeAt(event);
           if (index !== null && index !== motion.current.hovered) pulseFrom(event);
@@ -349,7 +423,7 @@ export default function ElectrodeArray({
           motion.current.hovered = null;
         }}
         onClick={(event: ThreeEvent<MouseEvent>) => {
-          if (event.delta > 4) return;
+          if (event.delta > 4 || !interactive()) return;
           event.stopPropagation();
           const index = electrodeAt(event);
           onSelect(index === selected ? null : index);

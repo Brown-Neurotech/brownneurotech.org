@@ -3,6 +3,12 @@
 @theme inline {
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-geist-sans);
+}
+
+/* Headings: the body face, set medium and tight. */
+@utility font-display {
+  font-weight: 500;
 }
 
 /* Page layout: `max-w-page` and `px-gutter`, applied through <PageContainer>. */
@@ -11,10 +17,26 @@
   --spacing-gutter: clamp(24px, 5vw, 96px);
 }
 
+/* Palette: paper, ink, and one cobalt. `signal` is reserved for live/active states. */
+@theme {
+  --color-paper: #fcfdff;
+  --color-mist: #f1f6fc;
+  --color-ink: #15191f;
+  --color-ink-soft: #414c58;
+  --color-ink-faint: #7b8794;
+  --color-rule: #dce4ee;
+  --color-cobalt: #144b9b;
+  --color-cobalt-soft: #8db9e8;
+  --color-signal: #0755e9;
+  --color-navy: #142333;
+}
+
 /* Decorative SVG animations. Draw-on paths need pathLength={1} and stroke-dasharray 1. */
 @theme {
   --animate-trace-draw: trace-draw 1.4s cubic-bezier(0.65, 0, 0.35, 1) both;
   --animate-dash-flow: dash-flow 0.6s linear infinite;
+  --animate-site-ping: site-ping 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+
   @keyframes trace-draw {
     from {
       stroke-dashoffset: 1;
@@ -28,9 +50,60 @@
     to {
       stroke-dashoffset: -7;
     }
-  }}
+  }
+
+  @keyframes site-ping {
+    from {
+      transform: scale(0.4);
+      opacity: 0.9;
+    }
+    to {
+      transform: scale(1.9);
+      opacity: 0;
+    }
+  }
+}
+
+html {
+  scroll-padding-top: 2rem;
+}
 
 body {
-  background: #fcfdff;
-  color: #15191f;
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+
+::selection {
+  background: #c7dff7;
+  color: var(--color-ink);
+}
+
+/*
+ * Scroll reveals start hidden only when the boot script has confirmed JavaScript
+ * is running and motion is welcome, so content is never trapped invisible.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-js] [data-reveal] {
+    opacity: 0;
+  }
+}
+
+/*
+ * Loading screen. Server-rendered visible so it covers the first paint; the boot
+ * script marks returning visitors (and reduced-motion users) to skip it, and the
+ * fail-safe animation removes it if scripts never run.
+ */
+.boot-loader {
+  animation: boot-failsafe 0.4s linear 8s forwards;
+}
+
+html[data-boot="skip"] .boot-loader {
+  display: none;
+}
+
+@keyframes boot-failsafe {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
 }

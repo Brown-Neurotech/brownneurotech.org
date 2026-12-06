@@ -8,63 +8,8 @@ import PageContainer from "./PageContainer";
 import MegaMenu from "./navbar/MegaMenu";
 import MobileMenu, { MenuButton } from "./navbar/MobileMenu";
 import { NavItemLink, NavItemTrigger } from "./navbar/NavItem";
-import { hasDropdown, isItemActive, type NavItem } from "./navbar/types";
-
-// Add a `dropdown` ({ title, description?, links, featured? }) to any item to turn it
-// into a mega-menu trigger; items without submenu links render as plain links.
-const NAV_ITEMS: NavItem[] = [
-  {
-    label: "About",
-    href: "#about",
-    dropdown: {
-      title: "About",
-      description: "Who we are, what we care about, and the people behind the club.",
-      links: [
-        { label: "Our mission", href: "#mission" },
-        { label: "Our team", href: "#team" },
-      ],
-    },
-  },
-  {
-    label: "Projects",
-    href: "#projects",
-    dropdown: {
-      title: "Projects",
-      description: "Student-led software and hardware projects, from signal processing to wearable BCIs.",
-      links: [
-        { label: "Current", href: "#current-projects" },
-        { label: "Past", href: "#past-projects" },
-      ],
-    },
-  },
-  {
-    label: "Resources",
-    href: "#resources",
-    dropdown: {
-      title: "Resources",
-      description: "Introductory material and workshops for anyone getting into neurotechnology.",
-      links: [
-        { label: "Getting started", href: "#getting-started" },
-        { label: "Learning materials", href: "#learning-materials" },
-        { label: "Workshops", href: "#workshops" },
-        { label: "Blog", href: "#blog" },
-      ],
-    },
-  },
-  {
-    label: "Events",
-    href: "#events",
-    dropdown: {
-      title: "Events",
-      description: "Talks, meetups, and hands-on sessions throughout the semester.",
-      links: [
-        { label: "Upcoming", href: "#upcoming-events" },
-        { label: "Speaker series", href: "#speaker-series" },
-      ],
-    },
-  },
-  { label: "Contact", href: "#contact" },
-];
+import { NAV_ITEMS } from "@/lib/site";
+import { hasDropdown, isItemActive } from "./navbar/types";
 
 const DROPDOWN_ID = "navbar-dropdown";
 const MOBILE_MENU_ID = "mobile-menu";

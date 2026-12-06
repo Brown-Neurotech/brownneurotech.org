@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import Footer from "@/components/layout/Footer";
 import Navbar from "@/components/layout/Navbar";
+import BootScript from "@/components/loader/BootScript";
+import Loader from "@/components/loader/Loader";
+import { SITE } from "@/lib/site";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -15,9 +18,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Brown Neurotech",
-  description:
-    "A community of students exploring neurotechnology through hands-on projects, workshops, and collaboration.",
+  title: { default: SITE.name, template: `%s · ${SITE.name}` },
+  description: SITE.description,
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -25,8 +27,16 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+      suppressHydrationWarning
     >
+      <head>
+        <BootScript />
+        <noscript>
+          <style>{".boot-loader{display:none}"}</style>
+        </noscript>
+      </head>
       <body className="font-sans">
+        <Loader />
         <Navbar />
         <main>{children}</main>
         <Footer />
