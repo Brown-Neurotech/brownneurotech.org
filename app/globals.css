@@ -31,6 +31,46 @@
   --color-navy: #142333;
 }
 
+/*
+ * Type scale: `text-hero`, `text-section`, `text-lead`, `text-subheading`,
+ * `text-body`, `text-link`, `text-caption`. Each sets size, line height, tracking,
+ * and weight, scaling fluidly between 375px and 1280px viewports. Don't combine
+ * with `font-display`: its fixed weight of 500 would override these weights.
+ */
+@theme {
+  --text-hero: clamp(2.75rem, 2.025rem + 3.09vw, 4.5rem);
+  --text-hero--line-height: 1.04;
+  --text-hero--letter-spacing: -0.045em;
+  --text-hero--font-weight: 700;
+
+  --text-section: clamp(2.25rem, 1.94rem + 1.33vw, 3rem);
+  --text-section--line-height: 1.12;
+  --text-section--letter-spacing: -0.03em;
+  --text-section--font-weight: 700;
+
+  --text-lead: clamp(1.3125rem, 1.18rem + 0.55vw, 1.625rem);
+  --text-lead--line-height: 1.45;
+  --text-lead--letter-spacing: -0.01em;
+  --text-lead--font-weight: 500;
+
+  --text-subheading: clamp(1.25rem, 1.15rem + 0.44vw, 1.5rem);
+  --text-subheading--line-height: 1.3;
+  --text-subheading--letter-spacing: -0.02em;
+  --text-subheading--font-weight: 600;
+
+  --text-body: clamp(1.0625rem, 0.98rem + 0.33vw, 1.25rem);
+  --text-body--line-height: 1.55;
+  --text-body--font-weight: 400;
+
+  --text-link: clamp(1rem, 0.95rem + 0.22vw, 1.125rem);
+  --text-link--line-height: 1.5;
+  --text-link--font-weight: 600;
+
+  --text-caption: clamp(0.8125rem, 0.79rem + 0.11vw, 0.875rem);
+  --text-caption--line-height: 1.45;
+  --text-caption--font-weight: 400;
+}
+
 /* Decorative SVG animations. Draw-on paths need pathLength={1} and stroke-dasharray 1. */
 @theme {
   --animate-trace-draw: trace-draw 1.4s cubic-bezier(0.65, 0, 0.35, 1) both;
@@ -94,11 +134,22 @@ body {
  * fail-safe animation removes it if scripts never run.
  */
 .boot-loader {
-  animation: boot-failsafe 0.4s linear 8s forwards;
+  animation: boot-failsafe 0.4s linear 12s forwards;
 }
 
 html[data-boot="skip"] .boot-loader {
   display: none;
+}
+
+@theme {
+  --animate-electrode-on: electrode-on 420ms ease-in-out;
+
+  @keyframes electrode-on {
+    50% {
+      scale: 1.06;
+      filter: brightness(1.2);
+    }
+  }
 }
 
 @keyframes boot-failsafe {

@@ -1,180 +1,209 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { buildFigureTimeline } from "@/components/figures/animations";
-import { SIGNAL_FIGURES } from "@/components/figures";
+import { useReducedMotion } from "motion/react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import PageContainer from "@/components/layout/PageContainer";
-import FigureLabel from "@/components/ui/FigureLabel";
-import SectionHeader from "@/components/ui/SectionHeader";
-import { SIGNAL_STEPS } from "@/lib/content";
-import { REDUCED_MOTION, ScrollTrigger, gsap, useGSAP } from "@/lib/gsap";
+import Reveal from "@/components/motion/Reveal";
+import AccentText from "@/components/ui/AccentText";
+import { BCI_DEMO, type BciApplicationId } from "@/lib/content";
+import DecoderNetwork from "./signal-path/DecoderNetwork";
+import FeatureHeatmap from "./signal-path/FeatureHeatmap";
+import { SURFACE } from "./signal-path/palette";
+import RecordingTraces from "./signal-path/RecordingTraces";
+import SpeechOutput from "./signal-path/SpeechOutput";
+import { createClock } from "./signal-path/timeline";
 
-const DESKTOP = "(min-width: 1024px)";
+/** Frame shown when motion is reduced: the decoded sentence is complete. */
+const STATIC_TIME = 11;
+const OUTPUT_PANEL_ID = "bci-output";
+const FIGURE_HEIGHT = "h-[168px] lg:h-[180px] xl:h-[200px]";
+const FADE =
+  "transition-opacity duration-500 ease-in-out motion-reduce:transition-none";
+const LINK_FOCUS =
+  "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cobalt";
 
-const number = (index: number) => String(index + 1).padStart(2, "0");
+function FlowArrow() {
+  return (
+    <li aria-hidden className={`hidden items-center lg:flex ${FIGURE_HEIGHT}`}>
+      <svg viewBox="0 0 20 10" className="w-5 stroke-ink-faint" fill="none">
+        <path d="M1 5h17M14 1.5 18 5l-4 3.5" strokeWidth={1.25} />
+      </svg>
+    </li>
+  );
+}
 
-/**
- * The four stages of a brain-computer interface. On desktop the copy scrolls past
- * a sticky figure that redraws itself for each stage; on mobile every stage
- * carries its own static figure.
- */
 export default function SignalPath() {
   const root = useRef<HTMLElement>(null);
-  const [active, setActive] = useState(0);
+  const [clock] = useState(createClock);
+  const [application, setApplication] = useState<BciApplicationId>("speech");
+  const reducedMotion = useReducedMotion() ?? false;
+  const [pausedByVisitor, setPausedByVisitor] = useState<boolean | null>(null);
+  const playing = pausedByVisitor === null ? !reducedMotion : !pausedByVisitor;
 
-  useGSAP(
-    () => {
-      const media = gsap.matchMedia();
+  useEffect(() => {
+    if (reducedMotion) clock.seek(STATIC_TIME);
+  }, [clock, reducedMotion]);
 
-      media.add({ desktop: DESKTOP, reduced: REDUCED_MOTION }, (context) => {
-        const { desktop, reduced } = context.conditions as Record<string, boolean>;
-        if (!desktop) return;
+  // Runs only while playing, on screen, and in a visible tab.
+  useEffect(() => {
+    const section = root.current;
+    if (!section) return;
+    let onScreen = false;
+    const update = () =>
+      clock.setRunning(playing && onScreen && !document.hidden);
+    const observer = new IntersectionObserver(([entry]) => {
+      onScreen = entry.isIntersecting;
+      update();
+    });
+    observer.observe(section);
+    document.addEventListener("visibilitychange", update);
+    return () => {
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", update);
+      clock.setRunning(false);
+    };
+  }, [clock, playing]);
 
-        const steps = gsap.utils.toArray<HTMLElement>("[data-step]");
-        const panels = gsap.utils.toArray<HTMLElement>("[data-panel]");
-        const cleanups: (() => void)[] = [];
+  const { applications, stages } = BCI_DEMO;
+  const selectByKey = (event: React.KeyboardEvent, index: number) => {
+    const step =
+      event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
+    if (!step) return;
+    const next = (index + step + applications.length) % applications.length;
+    setApplication(applications[next].id);
+    event.currentTarget.parentElement
+      ?.querySelectorAll<HTMLElement>("[role=tab]")
+      [next]?.focus();
+  };
 
-        let shown = -1;
-        const show = (index: number) => {
-          if (index === shown) return;
-          shown = index;
-          setActive(index);
-          gsap.to(panels, {
-            autoAlpha: (i) => (i === index ? 1 : 0),
-            duration: reduced ? 0 : 0.35,
-            overwrite: true,
-          });
-        };
-
-        // Re-read every range on any change instead of trusting the order in which
-        // callbacks fire, so jumping (anchor links, dragging the scrollbar) cannot
-        // leave the figure and the copy out of step. Past the last step it holds.
-        const ranges: ScrollTrigger[] = [];
-        const sync = () => {
-          const index = ranges.findIndex((range) => range.isActive);
-          if (index >= 0) show(index);
-        };
-
-        steps.forEach((step, index) => {
-          ranges.push(
-            ScrollTrigger.create({
-              trigger: step,
-              start: "top 55%",
-              end: "bottom 55%",
-              onToggle: sync,
-              onRefresh: sync,
-            }),
-          );
-
-          if (reduced) return;
-          const timeline = gsap.timeline({
-            // Starts as the figure swaps in, so the whole run is seen.
-            scrollTrigger: { trigger: step, start: "top 55%", end: "top 8%", scrub: 0.5 },
-          });
-          cleanups.push(buildFigureTimeline(SIGNAL_STEPS[index].id, panels[index], timeline));
-        });
-
-        return () => cleanups.forEach((cleanup) => cleanup());
-      });
-    },
-    { scope: root },
-  );
+  const figures = [
+    <RecordingTraces key="record" clock={clock} className={FIGURE_HEIGHT} />,
+    <FeatureHeatmap key="process" clock={clock} className={FIGURE_HEIGHT} />,
+    <div key="decode" className={FIGURE_HEIGHT}>
+      <DecoderNetwork clock={clock} />
+    </div>,
+  ];
 
   return (
-    <section ref={root} id="signal-path" className="border-y border-rule bg-mist">
-      <PageContainer className="py-20 lg:pt-28 lg:pb-16">
-        <SectionHeader
-          eyebrow="02 / Signal path"
-          title="From a neuron firing to a hand moving."
-          lede="Every brain-computer interface runs the same four steps. Our project teams build all of them."
-        />
-
-        <div className="mt-12 lg:mt-4 lg:grid lg:grid-cols-12 lg:gap-x-12">
-          <ol className="lg:col-span-5">
-            {SIGNAL_STEPS.map((step, index) => {
-              const Figure = SIGNAL_FIGURES[step.id];
+    <section
+      ref={root}
+      id="signal-path"
+      aria-labelledby="signal-path-heading"
+      className="border-y border-rule"
+      style={{ backgroundColor: SURFACE }}
+    >
+      <PageContainer className="py-16 md:py-20 lg:py-24">
+        <Reveal y={10}>
+          <h2
+            id="signal-path-heading"
+            className="text-center text-section text-ink"
+          >
+            {BCI_DEMO.heading}
+          </h2>
+          <p className="mx-auto mt-5 max-w-[760px] text-center text-lead text-balance text-ink">
+            <AccentText segments={BCI_DEMO.intro} />
+          </p>
+          <div
+            role="tablist"
+            aria-label="Application"
+            className="mt-10 flex flex-wrap justify-center gap-x-8 gap-y-3"
+          >
+            {applications.map((item, index) => {
+              const selected = item.id === application;
               return (
-                <li
-                  key={step.id}
-                  data-step
-                  data-active={active === index ? "" : undefined}
-                  className="border-t border-rule py-12 transition-opacity duration-500 first:border-t-0 lg:flex lg:min-h-[78vh] lg:flex-col lg:justify-center lg:border-t-0 lg:py-0 lg:opacity-30 lg:data-[active]:opacity-100 motion-reduce:transition-none"
+                <button
+                  key={item.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={selected}
+                  aria-controls={OUTPUT_PANEL_ID}
+                  tabIndex={selected ? 0 : -1}
+                  onClick={() => setApplication(item.id)}
+                  onKeyDown={(event) => selectByKey(event, index)}
+                  className={`border-b-[1.5px] pb-1.5 text-link transition-colors duration-200 motion-reduce:transition-none ${LINK_FOCUS} ${
+                    selected
+                      ? "border-cobalt text-cobalt"
+                      : "border-transparent text-ink-soft hover:text-ink"
+                  }`}
                 >
-                  <FigureLabel className="text-cobalt">Step {number(index)}</FigureLabel>
-                  <h3 className="mt-4 font-display text-5xl tracking-[-0.055em] text-ink md:text-7xl">
-                    {step.title}
-                  </h3>
-                  <p className="mt-5 max-w-md text-base leading-relaxed text-ink md:text-lg">
-                    {step.body}
-                  </p>
-                  <p className="mt-4 max-w-md text-[15px] leading-relaxed text-ink-soft md:text-base">
-                    {step.detail}
-                  </p>
-                  <ul className="mt-6 max-w-md border-t border-rule">
-                    {step.points.map((point) => (
-                      <li
-                        key={point}
-                        className="flex gap-3 border-b border-rule py-2.5 font-mono text-[11px] uppercase leading-relaxed tracking-[0.1em] text-ink-soft"
-                      >
-                        <span aria-hidden className="text-cobalt">
-                          +
-                        </span>
-                        {point}
-                      </li>
-                    ))}
-                  </ul>
-
-                  <figure className="mt-10 border border-rule bg-paper p-4 lg:hidden">
-                    <Figure />
-                    <FigureLabel as="figcaption" className="mt-3 text-ink-faint">
-                      Fig. 02.{index + 1} · {step.note}
-                    </FigureLabel>
-                  </figure>
-                </li>
+                  {item.label}
+                </button>
               );
             })}
-          </ol>
+          </div>
+        </Reveal>
 
-          <div className="hidden lg:col-span-7 lg:block">
-            <div className="sticky top-[max(96px,calc(50vh-270px))] border border-rule bg-paper">
-              <div className="flex items-center justify-between border-b border-rule px-6 py-4">
-                <FigureLabel>
-                  Fig. 02.{active + 1} · {SIGNAL_STEPS[active].note}
-                </FigureLabel>
-                <ol aria-hidden className="flex gap-1.5">
-                  {SIGNAL_STEPS.map((step, index) => (
-                    <li
-                      key={step.id}
-                      className={`h-[3px] w-7 transition-colors duration-300 ${
-                        index <= active ? "bg-cobalt" : "bg-rule"
-                      }`}
-                    />
-                  ))}
-                </ol>
-              </div>
+        <Reveal
+          as="ol"
+          y={10}
+          className="mx-auto mt-14 grid max-w-xl gap-y-12 lg:mt-16 lg:max-w-none lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_auto_minmax(0,1fr)] lg:gap-x-6"
+        >
+          {stages.map((stage, index) => (
+            <Fragment key={stage.title}>
+              {index > 0 && <FlowArrow />}
+              <li className="grid content-start gap-y-5 text-center">
+                {figures[index]}
+                <div>
+                  <h3 className="text-subheading text-ink">{stage.title}</h3>
+                  <p className="mx-auto mt-2 max-w-[26ch] text-body text-balance text-ink-soft">
+                    {stage.body}
+                  </p>
+                </div>
+              </li>
+            </Fragment>
+          ))}
+        </Reveal>
 
-              <div className="relative h-[min(52vh,440px)]">
-                {SIGNAL_STEPS.map((step, index) => {
-                  const Figure = SIGNAL_FIGURES[step.id];
-                  return (
-                    <div
-                      key={step.id}
-                      data-panel
-                      aria-hidden={active !== index}
-                      className={`absolute inset-0 flex items-center justify-center p-6 ${
-                        index === 0 ? "" : "invisible opacity-0"
-                      }`}
-                    >
-                      <div className="aspect-[7/5] h-full max-w-full">
-                        <Figure />
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
+        <Reveal y={10} className="mt-14 lg:mt-16">
+          <div
+            id={OUTPUT_PANEL_ID}
+            role="tabpanel"
+            aria-label={
+              applications.find((item) => item.id === application)?.label
+            }
+            className="h-[260px] rounded-[2px] border border-[#E1E7EE] bg-white md:h-[340px]"
+          >
+            <div
+              aria-hidden={application !== "speech"}
+              className={`h-full ${FADE} ${application === "speech" ? "opacity-100" : "opacity-0"}`}
+            >
+              <SpeechOutput clock={clock} sentences={BCI_DEMO.sentences} />
             </div>
           </div>
-        </div>
+
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-center text-caption text-ink-faint">
+            <div className="grid">
+              {applications.map((item) => (
+                <p
+                  key={item.id}
+                  aria-hidden={item.id !== application}
+                  className={`col-start-1 row-start-1 ${FADE} ${item.id === application ? "opacity-100" : "opacity-0"}`}
+                >
+                  {item.caption}
+                </p>
+              ))}
+            </div>
+            <div className="flex items-center gap-4">
+              <span>{BCI_DEMO.caption}</span>
+              <button
+                type="button"
+                onClick={() => setPausedByVisitor(playing)}
+                aria-label={
+                  playing ? "Pause demonstration" : "Play demonstration"
+                }
+                className={`-m-1.5 p-1.5 text-cobalt transition-colors duration-200 hover:text-ink motion-reduce:transition-none ${LINK_FOCUS}`}
+              >
+                <svg aria-hidden viewBox="0 0 12 12" className="size-3 fill-current">
+                  {playing ? (
+                    <path d="M2.5 1.5h2.25v9H2.5zM7.25 1.5H9.5v9H7.25z" />
+                  ) : (
+                    <path d="M3 1.25v9.5L10.5 6z" />
+                  )}
+                </svg>
+              </button>
+            </div>
+          </div>
+        </Reveal>
       </PageContainer>
     </section>
   );

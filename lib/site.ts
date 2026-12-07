@@ -28,14 +28,48 @@ export const CONNECT: ExternalLink[] = [
   { label: "GitHub", href: SITE.repoUrl },
 ];
 
-/**
- * Top navigation: plain inline links, four at most. The navbar still supports a
- * `dropdown` per item (see NavItem), but nothing uses one.
- */
+/** Top navigation. Items with a `dropdown` open a mega menu; the rest are plain links. */
 export const NAV_ITEMS: NavItem[] = [
-  { label: "About", href: "/about" },
-  { label: "Programs", href: "/programs" },
-  { label: "Team", href: "/team" },
+  {
+    label: "About",
+    href: "/about",
+    dropdown: {
+      title: "About",
+      description: "Who we are, who the club is for, and the people behind it.",
+      links: [
+        { label: "Our mission", href: "/about#mission" },
+        { label: "Who it's for", href: "/about#audience" },
+        { label: "Pathway", href: "/about#pathway" },
+        { label: "Our team", href: "/team" },
+      ],
+    },
+  },
+  {
+    label: "Programs",
+    href: "/programs",
+    dropdown: {
+      title: "Programs",
+      description: "Four ways in, from a first workshop to a semester-long project team.",
+      links: [
+        { label: "Project teams", href: "/programs#projects" },
+        { label: "Hands-on workshops", href: "/programs#workshops" },
+        { label: "Paper reading group", href: "/programs#reading" },
+        { label: "Speaker series", href: "/programs#speakers" },
+      ],
+    },
+  },
+  {
+    label: "Events",
+    href: "/events",
+    dropdown: {
+      title: "Events",
+      description: "Talks, workshops, and meetups throughout the semester.",
+      links: [
+        { label: "Upcoming", href: "/events#upcoming" },
+        { label: "Speaker series", href: "/events#speaker-series" },
+      ],
+    },
+  },
   { label: "Join", href: "/join" },
 ];
 

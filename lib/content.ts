@@ -73,6 +73,39 @@ export const PROGRAMS: Program[] = [
   },
 ];
 
+/** Text where segments in an object are set in the accent color. */
+export type AccentSegments = (string | { accent: string })[];
+
+export const HOME_INTRO = {
+  heading: "About Us",
+  intro: [
+    "Brown Neurotech brings together students across disciplines to explore ",
+    { accent: "neurotechnology" },
+    " and ",
+    { accent: "brain-computer interfaces" },
+    ".",
+  ] satisfies AccentSegments,
+  body: "Through hands-on projects, workshops, research discussions, and speaker events, we create opportunities for students of all backgrounds and experience levels to engage with the field.",
+};
+
+export const WHAT_WE_DO = {
+  heading: "What We Do",
+  items: [
+    {
+      title: "Workshops",
+      body: "Get hands-on experience recording and analyzing neural signals. No prior experience required.",
+    },
+    {
+      title: "Reading Group",
+      body: "Explore foundational and emerging neurotechnology research through student-led discussions.",
+    },
+    {
+      title: "Project Teams",
+      body: "Collaborate on semester-long software and hardware projects in neurotechnology.",
+    },
+  ],
+};
+
 export const MISSION = {
   statement:
     "We aim to make neurotechnology more accessible to students of all backgrounds and experience levels.",
@@ -137,75 +170,47 @@ export const PATHWAY = [
   },
 ];
 
-export type SignalStepId = "record" | "process" | "decode" | "act";
+export type BciApplicationId = "speech" | "cursor" | "motor";
 
-export type SignalStep = {
-  id: SignalStepId;
-  title: string;
-  /** Opening paragraph. */
-  body: string;
-  /** Second paragraph with more depth. */
-  detail: string;
-  /** Three short specifics. */
-  points: string[];
-  /** Caption for the step's figure. */
-  note: string;
+export const BCI_DEMO = {
+  heading: "How BCIs Work",
+  intro: [
+    "Brain-computer interfaces translate ",
+    { accent: "neural activity" },
+    " into commands that enable communication, movement, and control.",
+  ] satisfies AccentSegments,
+  caption: "Simulation",
+  stages: [
+    { title: "Record", body: "Capture electrical activity from the brain." },
+    { title: "Process", body: "Extract meaningful features from neural signals." },
+    { title: "Decode", body: "Estimate the user's intended actions." },
+  ],
+  applications: [
+    {
+      id: "speech",
+      label: "Speech decoding",
+      caption: "Attempted speech is translated into words and sentences.",
+    },
+    {
+      id: "cursor",
+      label: "Cursor control",
+      caption: "Decoded movement intentions guide a computer cursor.",
+    },
+    {
+      id: "motor",
+      label: "Motor control",
+      caption: "Decoded motor intentions control a robotic arm.",
+    },
+  ] satisfies { id: BciApplicationId; label: string; caption: string }[],
+  /** Typed one per cycle in the speech demo; keep each to eight words or fewer. */
+  sentences: [
+    "It's good to hear my voice again.",
+    "Can we go outside this afternoon?",
+    "Thank you for being here with me.",
+    "I want to tell you about my day.",
+    "Please turn the music up a little.",
+  ],
 };
-
-export const SIGNAL_STEPS: SignalStep[] = [
-  {
-    id: "record",
-    title: "Record",
-    body: "Electrodes pick up voltage changes from neurons firing nearby. Each channel is a noisy trace a few millionths of a volt tall.",
-    detail:
-      "EEG reads the summed activity of millions of neurons through the scalp. An implanted array like the one above sits in the cortex and can pick out single cells. Either way the signal is tiny, so the first job is to amplify it without burying it in noise.",
-    points: [
-      "EEG: outside the skull, safe, coarse",
-      "Implanted arrays: single neurons, needs surgery",
-      "Amplitudes measured in microvolts",
-    ],
-    note: "Raw voltage, 8 of 100 channels",
-  },
-  {
-    id: "process",
-    title: "Process",
-    body: "Filtering strips out drift and interference. A neural network then extracts the features that matter from the cleaned channels: which are active, and in what pattern.",
-    detail:
-      "A raw recording carries mains hum, muscle activity, eye blinks, and slow drift alongside anything from the brain. Band-pass filters keep the useful frequencies, the stream is cut into short windows, and each window is compressed into a handful of numbers a decoder can work with.",
-    points: [
-      "Band-pass and notch filtering",
-      "Artifact rejection: blinks, muscle, movement",
-      "Windowing and feature extraction",
-    ],
-    note: "Band-pass filter, neural-network feature extraction",
-  },
-  {
-    id: "decode",
-    title: "Decode",
-    body: "A decoder learns the mapping between those features and what the person intends, such as the direction they want to move.",
-    detail:
-      "It is trained on recordings where the intent is already known: the person attempts or imagines a movement while the system watches. Once trained it runs live, turning every new window of features into a prediction many times a second.",
-    points: [
-      "Calibration data with known intent",
-      "Models from linear decoders to neural networks",
-      "Real-time: a new estimate every few tens of milliseconds",
-    ],
-    note: "Features to intended velocity",
-  },
-  {
-    id: "act",
-    title: "Act",
-    body: "Decoded intent drives something in the world: a character in a video game, a robotic arm, words on a screen.",
-    detail:
-      "The output closes the loop. The person sees the result and adjusts, and the decoder can keep adapting to them. In clinical trials, including research led from Brown, people with paralysis have used this loop to play video games, type, and control robotic arms.",
-    points: [
-      "Video games and cursors, hands-free",
-      "Robotic arms and prosthetic limbs",
-      "Speech and text decoding",
-    ],
-    note: "One command, three outputs: game, robot, text",
-  },
-];
 
 export type TeamMember = {
   name: string;
@@ -330,12 +335,20 @@ export const PAGE_INTROS = {
     title: "Run by students, for students.",
     lede: "Brown Neurotech is led by undergraduates, with advisors who lend technical guidance. Here is who does what.",
   },
+  events: {
+    eyebrow: "Events",
+    title: "Talks, workshops, and meetups.",
+    lede: "What is on this semester, and the guests we invite to talk about building neurotechnology.",
+  },
   join: {
     eyebrow: "Join",
     title: "Come build with us.",
     lede: "Membership is open to all full-time Brown undergraduates. You do not need experience, only curiosity about how brains and computers meet.",
   },
 } as const;
+
+export const EVENTS_UPCOMING_NOTE =
+  "No events are scheduled yet. Dates will be posted here once the first semester is set.";
 
 export const JOIN_CTA = {
   title: "Start with one workshop.",

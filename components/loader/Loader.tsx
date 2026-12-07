@@ -3,12 +3,18 @@
 import { useRef, useState } from "react";
 import { finishBoot, hasBootHolds, onBootChange } from "@/lib/boot";
 import { BOOT_FLAG } from "@/lib/boot-flag";
-import { REDUCED_MOTION, gsap, useGSAP } from "@/lib/gsap";
+import { EASE_IN_OUT, REDUCED_MOTION, gsap, useGSAP } from "@/lib/gsap";
 
 const GRID = 10;
 const CHANNELS = GRID * GRID;
 const CELLS = Array.from({ length: CHANNELS }, (_, i) => i);
 
+/** Seconds between successive channels coming online. */
+const STAGGER = 0.015;
+/** Channel count at which the loader waits for held content. */
+const HOLD_AT = 84;
+/** Matches the dot's color transition, so every dot has settled before the lift. */
+const ACTIVATION = 0.42;
 /** Longest the loader waits for held content before lifting anyway. */
 const MAX_WAIT = 6;
 
@@ -59,7 +65,7 @@ export default function Loader() {
       const paint = () => {
         const online = Math.round(progress.online);
         for (; shown < online; shown++) cells[order[shown]].dataset.on = "";
-        if (counter.current) counter.current.textContent = String(online).padStart(3, "0");
+        if (counter.current) counter.current.textContent = String(online);
       };
 
       const timeline = gsap.timeline();
@@ -73,7 +79,7 @@ export default function Loader() {
       };
 
       timeline
-        .to(progress, { online: 84, duration: 1.15, ease: "power2.inOut", onUpdate: paint })
+        .to(progress, { online: HOLD_AT, duration: HOLD_AT * STAGGER, ease: "none", onUpdate: paint })
         .addPause("+=0", () => {
           if (!hasBootHolds()) return resume();
           unsubscribe = onBootChange(() => {
@@ -81,17 +87,16 @@ export default function Loader() {
           });
           fallback = gsap.delayedCall(MAX_WAIT, resume);
         })
-        .to(progress, { online: CHANNELS, duration: 0.4, ease: "power1.in", onUpdate: paint })
-        .to(cells, {
-          scale: 0.35,
-          duration: 0.5,
-          ease: "power3.inOut",
-          stagger: { each: 0.004, from: "center", grid: [GRID, GRID] },
+        .to(progress, {
+          online: CHANNELS,
+          duration: (CHANNELS - HOLD_AT) * STAGGER,
+          ease: "none",
+          onUpdate: paint,
         })
-        .to("[data-loader-meta]", { autoAlpha: 0, duration: 0.3 }, "<")
-        .to(panel, { yPercent: -100, duration: 0.9, ease: "power4.inOut" }, "-=0.15")
+        .to("[data-loader-meta]", { autoAlpha: 0, duration: 0.3 }, `+=${ACTIVATION}`)
+        .to(panel, { yPercent: -100, duration: 0.75, ease: EASE_IN_OUT })
         // Entrance animations start while the curtain is still lifting.
-        .add(finishBoot, "-=0.6")
+        .add(finishBoot, "-=0.5")
         .add(() => setDone(true));
 
       return () => {
@@ -109,38 +114,26 @@ export default function Loader() {
       ref={root}
       role="status"
       aria-label="Loading Brown Neurotech"
-      className="boot-loader fixed inset-0 z-[100] flex flex-col justify-between bg-paper p-6 will-change-transform md:p-10"
+      className="boot-loader fixed inset-0 z-[100] flex flex-col items-center justify-center bg-paper will-change-transform"
     >
-      <div
-        data-loader-meta
-        className="flex justify-between font-mono text-[11px] uppercase tracking-[0.14em] text-ink-faint"
-      >
-        <span>Brown Neurotech</span>
-        <span>Bringing channels online</span>
-      </div>
-
-      <div
-        aria-hidden
-        className="mx-auto grid w-fit grid-cols-10 gap-[7px] md:gap-[9px]"
-      >
+      <div aria-hidden className="grid grid-cols-10 gap-[11px] md:gap-[13px]">
         {CELLS.map((cell) => (
           <span
             key={cell}
             data-cell
-            className="size-[9px] bg-[#DEEBFA] transition-colors duration-300 data-[on]:bg-cobalt md:size-[11px]"
+            className="size-[10px] rounded-full bg-rule transition-colors duration-[420ms] ease-in-out data-[on]:animate-electrode-on data-[on]:bg-cobalt md:size-[12px]"
           />
         ))}
       </div>
 
-      <div
-        data-loader-meta
-        aria-hidden
-        className="flex items-end justify-between font-mono text-[11px] uppercase tracking-[0.14em] text-ink-faint"
-      >
-        <span>10 × 10 microelectrode array</span>
-        <span className="text-cobalt">
-          Ch <span ref={counter}>000</span> / {CHANNELS}
-        </span>
+      <div data-loader-meta aria-hidden className="mt-[28px] text-center font-sans">
+        <p className="text-[28px] font-medium leading-none text-cobalt">
+          <span ref={counter} className="inline-block w-[3ch] text-right tabular-nums">
+            0
+          </span>
+          <span className="ml-1.5 text-base text-ink-faint">/ {CHANNELS}</span>
+        </p>
+        <p className="mt-2 text-[13px] text-ink-faint">Bringing channels online</p>
       </div>
     </div>
   );

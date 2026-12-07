@@ -54,7 +54,7 @@ export default function Footer() {
         <div className="mt-8 border-t border-white/15 py-6 lg:mt-10">
           <div className={`flex flex-wrap justify-between gap-x-8 gap-y-2 ${META}`}>
             <p data-quiet>
-              © <CopyrightYears since={SITE.foundedYear} /> {SITE.name} · Providence, RI
+              © <CopyrightYears since={SITE.foundedYear} /> {SITE.name}
             </p>
             <p data-quiet>
               <span aria-hidden>♥</span> Crafted by {CRAFTED_BY.join(", ")}
