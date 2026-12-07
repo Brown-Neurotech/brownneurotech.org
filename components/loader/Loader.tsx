@@ -43,7 +43,6 @@ function shuffled(count: number) {
  */
 export default function Loader() {
   const root = useRef<HTMLDivElement>(null);
-  const counter = useRef<HTMLSpanElement>(null);
   const [done, setDone] = useState(false);
 
   useGSAP(
@@ -65,7 +64,6 @@ export default function Loader() {
       const paint = () => {
         const online = Math.round(progress.online);
         for (; shown < online; shown++) cells[order[shown]].dataset.on = "";
-        if (counter.current) counter.current.textContent = String(online);
       };
 
       const timeline = gsap.timeline();
@@ -93,8 +91,7 @@ export default function Loader() {
           ease: "none",
           onUpdate: paint,
         })
-        .to("[data-loader-meta]", { autoAlpha: 0, duration: 0.3 }, `+=${ACTIVATION}`)
-        .to(panel, { yPercent: -100, duration: 0.75, ease: EASE_IN_OUT })
+        .to(panel, { yPercent: -100, duration: 0.75, ease: EASE_IN_OUT }, `+=${ACTIVATION}`)
         // Entrance animations start while the curtain is still lifting.
         .add(finishBoot, "-=0.5")
         .add(() => setDone(true));
@@ -114,26 +111,16 @@ export default function Loader() {
       ref={root}
       role="status"
       aria-label="Loading Brown Neurotech"
-      className="boot-loader fixed inset-0 z-[100] flex flex-col items-center justify-center bg-paper will-change-transform"
+      className="boot-loader fixed inset-0 z-[100] flex items-center justify-center bg-paper will-change-transform"
     >
-      <div aria-hidden className="grid grid-cols-10 gap-[11px] md:gap-[13px]">
+      <div aria-hidden className="grid grid-cols-10 gap-[8px] md:gap-[9px]">
         {CELLS.map((cell) => (
           <span
             key={cell}
             data-cell
-            className="size-[10px] rounded-full bg-rule transition-colors duration-[420ms] ease-in-out data-[on]:animate-electrode-on data-[on]:bg-cobalt md:size-[12px]"
+            className="size-[7px] rounded-full bg-rule transition-colors duration-[420ms] ease-in-out data-[on]:animate-electrode-on data-[on]:bg-cobalt md:size-[8px]"
           />
         ))}
-      </div>
-
-      <div data-loader-meta aria-hidden className="mt-[28px] text-center font-sans">
-        <p className="text-[28px] font-medium leading-none text-cobalt">
-          <span ref={counter} className="inline-block w-[3ch] text-right tabular-nums">
-            0
-          </span>
-          <span className="ml-1.5 text-base text-ink-faint">/ {CHANNELS}</span>
-        </p>
-        <p className="mt-2 text-[13px] text-ink-faint">Bringing channels online</p>
       </div>
     </div>
   );
