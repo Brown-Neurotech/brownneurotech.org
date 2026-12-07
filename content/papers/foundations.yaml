@@ -1,0 +1,46 @@
+# Foundations and Reviews. Metadata verified against Crossref or PubMed records.
+
+- id: wolpaw-2002
+  title: "Brain–computer interfaces for communication and control"
+  authors:
+    - "Wolpaw, J. R."
+    - "Birbaumer, N."
+    - "McFarland, D. J."
+    - "Pfurtscheller, G."
+    - "Vaughan, T. M."
+  year: 2002
+  journal: "Clinical Neurophysiology"
+  volume: "113"
+  issue: "6"
+  pages: "767-791"
+  doi: "10.1016/S1388-2457(02)00057-3"
+  foundational: true
+
+- id: brandman-2017
+  title: "Review: Human intracortical recording and neural decoding for brain–computer interfaces"
+  authors:
+    - "Brandman, D. M."
+    - "Cash, S. S."
+    - "Hochberg, L. R."
+  year: 2017
+  journal: "IEEE Transactions on Neural Systems and Rehabilitation Engineering"
+  volume: "25"
+  issue: "10"
+  pages: "1687-1696"
+  doi: "10.1109/TNSRE.2017.2677443"
+  openAccessUrl: "https://pmc.ncbi.nlm.nih.gov/articles/PMC5815832/"
+  foundational: true
+
+- id: slutzky-2017
+  title: "Physiological properties of brain-machine interface input signals"
+  authors:
+    - "Slutzky, M. W."
+    - "Flint, R. D."
+  year: 2017
+  journal: "Journal of Neurophysiology"
+  volume: "118"
+  issue: "2"
+  pages: "1329-1343"
+  doi: "10.1152/jn.00070.2017"
+  openAccessUrl: "https://pmc.ncbi.nlm.nih.gov/articles/PMC5558032/"
+  foundational: true

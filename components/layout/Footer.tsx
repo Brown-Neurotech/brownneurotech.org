@@ -1,15 +1,15 @@
 import Link from "next/link";
 import ButtonLink from "@/components/ui/ButtonLink";
-import { PROGRAMS } from "@/lib/content";
+import { PROGRAMS_OVERVIEW } from "@/lib/content";
 import { CONNECT, CRAFTED_BY, FOOTER_LINKS, SITE } from "@/lib/site";
 import PageContainer from "./PageContainer";
 import CopyrightYears from "./footer/CopyrightYears";
 import ElectrodeField from "./footer/ElectrodeField";
 import FooterColumn from "./footer/FooterColumn";
 
-const PROGRAM_LINKS = PROGRAMS.map((program) => ({
+const PROGRAM_LINKS = PROGRAMS_OVERVIEW.programs.map((program) => ({
   label: program.title,
-  href: `/programs#${program.id}`,
+  href: program.href,
 }));
 
 const META = "font-mono text-[11px] uppercase tracking-[0.14em] text-[#7F97B0]";

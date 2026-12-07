@@ -1,0 +1,89 @@
+# Speech and Communication. Metadata verified against Crossref or PubMed records.
+
+- id: willett-2021
+  title: "High-performance brain-to-text communication via handwriting"
+  authors:
+    - "Willett, F. R."
+    - "Avansino, D. T."
+    - "Hochberg, L. R."
+    - "Henderson, J. M."
+    - "Shenoy, K. V."
+  year: 2021
+  journal: "Nature"
+  volume: "593"
+  issue: "7858"
+  pages: "249-254"
+  doi: "10.1038/s41586-021-03506-2"
+  openAccessUrl: "https://pmc.ncbi.nlm.nih.gov/articles/PMC8163299/"
+  foundational: true
+
+- id: moses-2021
+  title: "Neuroprosthesis for decoding speech in a paralyzed person with anarthria"
+  authors:
+    - "Moses, D. A."
+    - "Metzger, S. L."
+    - "Liu, J. R."
+    - "Anumanchipalli, G. K."
+    - "Makin, J. G."
+    - "Sun, P. F."
+  year: 2021
+  journal: "New England Journal of Medicine"
+  volume: "385"
+  issue: "3"
+  pages: "217-227"
+  doi: "10.1056/NEJMoa2027540"
+  openAccessUrl: "https://pmc.ncbi.nlm.nih.gov/articles/PMC8972947/"
+  foundational: true
+
+- id: willett-2023
+  title: "A high-performance speech neuroprosthesis"
+  authors:
+    - "Willett, F. R."
+    - "Kunz, E. M."
+    - "Fan, C."
+    - "Avansino, D. T."
+    - "Wilson, G. H."
+    - "Choi, E. Y."
+  year: 2023
+  journal: "Nature"
+  volume: "620"
+  issue: "7976"
+  pages: "1031-1036"
+  doi: "10.1038/s41586-023-06377-x"
+  openAccessUrl: "https://pmc.ncbi.nlm.nih.gov/articles/PMC10468393/"
+  foundational: true
+
+- id: metzger-2023
+  title: "A high-performance neuroprosthesis for speech decoding and avatar control"
+  authors:
+    - "Metzger, S. L."
+    - "Littlejohn, K. T."
+    - "Silva, A. B."
+    - "Moses, D. A."
+    - "Seaton, M. P."
+    - "Wang, R."
+  year: 2023
+  journal: "Nature"
+  volume: "620"
+  issue: "7976"
+  pages: "1037-1046"
+  doi: "10.1038/s41586-023-06443-4"
+  openAccessUrl: "https://pmc.ncbi.nlm.nih.gov/articles/PMC10826467/"
+  foundational: true
+
+- id: silva-2024
+  title: "The speech neuroprosthesis"
+  authors:
+    - "Silva, A. B."
+    - "Littlejohn, K. T."
+    - "Liu, J. R."
+    - "Moses, D. A."
+    - "Chang, E. F."
+  year: 2024
+  journal: "Nature Reviews Neuroscience"
+  volume: "25"
+  issue: "7"
+  pages: "473-492"
+  doi: "10.1038/s41583-024-00819-9"
+  openAccessUrl: "https://pmc.ncbi.nlm.nih.gov/articles/PMC11540306/"
+  foundational: true

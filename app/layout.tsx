@@ -44,10 +44,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <style>{".boot-loader{display:none}"}</style>
         </noscript>
       </head>
-      <body className="font-sans">
+      {/* Column layout keeps the footer at the bottom of the viewport on short pages. */}
+      <body className="flex min-h-svh flex-col font-sans">
         <Loader />
         <Navbar />
-        <main>{children}</main>
+        <main className="flex flex-1 flex-col">{children}</main>
         <Footer />
       </body>
     </html>

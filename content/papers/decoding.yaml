@@ -1,0 +1,52 @@
+# Neural Decoding and Machine Learning. Metadata verified against Crossref or PubMed records.
+
+- id: wu-2006
+  title: "Bayesian population decoding of motor cortical activity using a Kalman filter"
+  authors:
+    - "Wu, W."
+    - "Gao, Y."
+    - "Bienenstock, E."
+    - "Donoghue, J. P."
+    - "Black, M. J."
+  year: 2006
+  journal: "Neural Computation"
+  volume: "18"
+  issue: "1"
+  pages: "80-118"
+  doi: "10.1162/089976606774841585"
+  foundational: true
+
+- id: churchland-2012
+  title: "Neural population dynamics during reaching"
+  authors:
+    - "Churchland, M. M."
+    - "Cunningham, J. P."
+    - "Kaufman, M. T."
+    - "Foster, J. D."
+    - "Nuyujukian, P."
+    - "Ryu, S. I."
+    - "Shenoy, K. V."
+  year: 2012
+  journal: "Nature"
+  volume: "487"
+  issue: "7405"
+  pages: "51-56"
+  doi: "10.1038/nature11129"
+  openAccessUrl: "https://pmc.ncbi.nlm.nih.gov/articles/PMC3393826/"
+  foundational: true
+
+- id: vyas-2020
+  title: "Computation through neural population dynamics"
+  authors:
+    - "Vyas, S."
+    - "Golub, M. D."
+    - "Sussillo, D."
+    - "Shenoy, K. V."
+  year: 2020
+  journal: "Annual Review of Neuroscience"
+  volume: "43"
+  issue: "1"
+  pages: "249-275"
+  doi: "10.1146/annurev-neuro-092619-094115"
+  openAccessUrl: "https://pmc.ncbi.nlm.nih.gov/articles/PMC7402639/"
+  foundational: true

@@ -1,0 +1,36 @@
+# Sensory Feedback and Bidirectional BCIs. Metadata verified against Crossref or PubMed records.
+
+- id: flesher-2016
+  title: "Intracortical microstimulation of human somatosensory cortex"
+  authors:
+    - "Flesher, S. N."
+    - "Collinger, J. L."
+    - "Foldes, S. T."
+    - "Weiss, J. M."
+    - "Downey, J. E."
+    - "Tyler-Kabara, E. C."
+  year: 2016
+  journal: "Science Translational Medicine"
+  volume: "8"
+  issue: "361"
+  article: "361ra141"
+  doi: "10.1126/scitranslmed.aaf8083"
+  foundational: true
+
+- id: flesher-2021
+  title: "A brain-computer interface that evokes tactile sensations improves robotic arm control"
+  authors:
+    - "Flesher, S. N."
+    - "Downey, J. E."
+    - "Weiss, J. M."
+    - "Hughes, C. L."
+    - "Herrera, A. J."
+    - "Tyler-Kabara, E. C."
+  year: 2021
+  journal: "Science"
+  volume: "372"
+  issue: "6544"
+  pages: "831-836"
+  doi: "10.1126/science.abd0380"
+  openAccessUrl: "https://pmc.ncbi.nlm.nih.gov/articles/PMC8715714/"
+  foundational: true

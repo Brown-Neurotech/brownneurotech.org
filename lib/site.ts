@@ -1,4 +1,5 @@
 import type { NavItem } from "@/components/layout/navbar/types";
+import { PROGRAMS_OVERVIEW } from "./content";
 
 export type ExternalLink = { label: string; href: string };
 
@@ -13,18 +14,26 @@ export const SITE = {
   tagline: "A student-run neurotechnology organization at Brown University.",
   description:
     "Brown Neurotech is a student-run organization exploring neurotechnology and brain-computer interfaces through hands-on projects, workshops, and conversations with the people building the field.",
-  /** Interest form. If emptied, the join page reads "Sign-ups open soon". */
+  /** Interest form. If emptied, the join page hides its button. */
   signupUrl: "https://forms.gle/gnEBB4BULTeEsBFN8",
+  /** Club contact address, without "mailto:". Hidden wherever it is shown while empty. */
+  email: "",
   /** Source repository, linked from the footer once set. */
   repoUrl: "",
   launch: "Spring 2027",
   foundedYear: 2026,
 } as const;
 
-export const CONNECT: ExternalLink[] = [
-  { label: "Email", href: "" },
+/** Club social channels, shown on the Join page and in the footer once their URLs are set. */
+export const SOCIAL_LINKS: ExternalLink[] = [
   { label: "Instagram", href: "" },
+  { label: "LinkedIn", href: "" },
   { label: "Discord", href: "" },
+];
+
+export const CONNECT: ExternalLink[] = [
+  { label: "Email", href: SITE.email && `mailto:${SITE.email}` },
+  ...SOCIAL_LINKS,
   { label: "GitHub", href: SITE.repoUrl },
 ];
 
@@ -35,11 +44,9 @@ export const NAV_ITEMS: NavItem[] = [
     href: "/about",
     dropdown: {
       title: "About",
-      description: "Who we are, who the club is for, and the people behind it.",
+      description: "Who we are, what we aim to do, and the people behind it.",
       links: [
         { label: "Our mission", href: "/about#mission" },
-        { label: "Who it's for", href: "/about#audience" },
-        { label: "Pathway", href: "/about#pathway" },
         { label: "Our team", href: "/team" },
       ],
     },
@@ -49,12 +56,13 @@ export const NAV_ITEMS: NavItem[] = [
     href: "/programs",
     dropdown: {
       title: "Programs",
-      description: "Four ways in, from a first workshop to a semester-long project team.",
+      description: "Hands-on workshops, research discussions, and collaborative projects.",
       links: [
-        { label: "Project teams", href: "/programs#projects" },
-        { label: "Hands-on workshops", href: "/programs#workshops" },
-        { label: "Paper reading group", href: "/programs#reading" },
-        { label: "Speaker series", href: "/programs#speakers" },
+        { label: "Overview", href: "/programs" },
+        ...PROGRAMS_OVERVIEW.programs.map((program) => ({
+          label: program.title,
+          href: program.href,
+        })),
       ],
     },
   },
@@ -63,10 +71,10 @@ export const NAV_ITEMS: NavItem[] = [
     href: "/events",
     dropdown: {
       title: "Events",
-      description: "Talks, workshops, and meetups throughout the semester.",
+      description: "Reading group meetings, workshops, and talks throughout the semester.",
       links: [
-        { label: "Upcoming", href: "/events#upcoming" },
-        { label: "Speaker series", href: "/events#speaker-series" },
+        { label: "All Events", href: "/events" },
+        { label: "Speaker Series", href: "/events/speaker-series" },
       ],
     },
   },

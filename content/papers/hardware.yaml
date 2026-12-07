@@ -1,0 +1,53 @@
+# Neural Interfaces and Hardware. Metadata verified against Crossref or PubMed records.
+
+- id: campbell-1991
+  title: "A silicon-based, three-dimensional neural interface: Manufacturing processes for an intracortical electrode array"
+  authors:
+    - "Campbell, P. K."
+    - "Jones, K. E."
+    - "Huber, R. J."
+    - "Horch, K. W."
+    - "Normann, R. A."
+  year: 1991
+  journal: "IEEE Transactions on Biomedical Engineering"
+  volume: "38"
+  issue: "8"
+  pages: "758-768"
+  doi: "10.1109/10.83588"
+  foundational: true
+
+- id: jun-2017
+  title: "Fully integrated silicon probes for high-density recording of neural activity"
+  authors:
+    - "Jun, J. J."
+    - "Steinmetz, N. A."
+    - "Siegle, J. H."
+    - "Denman, D. J."
+    - "Bauza, M."
+    - "Barbarits, B."
+  year: 2017
+  journal: "Nature"
+  volume: "551"
+  issue: "7679"
+  pages: "232-236"
+  doi: "10.1038/nature24636"
+  openAccessUrl: "https://pmc.ncbi.nlm.nih.gov/articles/PMC5955206/"
+  foundational: true
+
+- id: simeral-2021
+  title: "Home use of a percutaneous wireless intracortical brain–computer interface by individuals with tetraplegia"
+  authors:
+    - "Simeral, J. D."
+    - "Hosman, T."
+    - "Saab, J."
+    - "Flesher, S. N."
+    - "Vilela, M."
+    - "Franco, B."
+  year: 2021
+  journal: "IEEE Transactions on Biomedical Engineering"
+  volume: "68"
+  issue: "7"
+  pages: "2313-2325"
+  doi: "10.1109/TBME.2021.3069119"
+  openAccessUrl: "https://pmc.ncbi.nlm.nih.gov/articles/PMC8218873/"
+  foundational: true

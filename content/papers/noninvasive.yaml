@@ -1,0 +1,28 @@
+# Noninvasive Brain-Computer Interfaces. Metadata verified against Crossref or PubMed records.
+
+- id: farwell-1988
+  title: "Talking off the top of your head: Toward a mental prosthesis utilizing event-related brain potentials"
+  authors:
+    - "Farwell, L. A."
+    - "Donchin, E."
+  year: 1988
+  journal: "Electroencephalography and Clinical Neurophysiology"
+  volume: "70"
+  issue: "6"
+  pages: "510-523"
+  doi: "10.1016/0013-4694(88)90149-6"
+  foundational: true
+
+- id: wolpaw-2004
+  title: "Control of a two-dimensional movement signal by a noninvasive brain-computer interface in humans"
+  authors:
+    - "Wolpaw, J. R."
+    - "McFarland, D. J."
+  year: 2004
+  journal: "Proceedings of the National Academy of Sciences"
+  volume: "101"
+  issue: "51"
+  pages: "17849-17854"
+  doi: "10.1073/pnas.0403504101"
+  openAccessUrl: "https://pmc.ncbi.nlm.nih.gov/articles/PMC535103/"
+  foundational: true

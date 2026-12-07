@@ -1,0 +1,20 @@
+# All club events: reading group meetings, workshops, speaker series talks, and general
+# meetings. The Events page, the Reading Group page, and (later) Speaker Series each read
+# this one list, so add an event here once. Events on or after today are upcoming.
+#
+# - id: reading-group-2027-02-04    # stable, unique
+#   type: reading-group             # reading-group | workshop | speaker-series | meeting
+#   title: Decoding speech from cortex
+#   date: 2027-02-04                # YYYY-MM-DD
+#   time: 6:00–7:00 PM              # optional
+#   location: Sciences Library      # optional
+#   description: One or two sentences.   # optional
+#   url: https://…                  # optional: event details or registration
+#   image:                          # optional, shown on the featured event
+#     src: /images/events/….jpg
+#     alt: What the photo shows
+#   featured: true                  # optional: feature this event while it is upcoming
+#   required: [willett-2023]        # reading group only: paper ids from content/papers/
+#   optional: [metzger-2023]
+
+events: []

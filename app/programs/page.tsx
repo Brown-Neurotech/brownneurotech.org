@@ -1,25 +1,44 @@
 import type { Metadata } from "next";
-import JoinCta from "@/components/sections/JoinCta";
-import FirstSemester from "@/components/sections/programs/FirstSemester";
-import ProgramsBanner from "@/components/sections/programs/ProgramsBanner";
-import ProgramList from "@/components/sections/programs/ProgramList";
-import PageHero from "@/components/ui/PageHero";
-import { PAGE_INTROS } from "@/lib/content";
+import Link from "next/link";
+import PageContainer from "@/components/layout/PageContainer";
+import PageHeader from "@/components/ui/PageHeader";
+import { PROGRAMS_OVERVIEW } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "Programs",
   description:
-    "Project teams, hands-on workshops, a paper reading group, and a speaker series: what Brown Neurotech runs and why each one exists.",
+    "Brown Neurotech's workshops, reading group, and project teams: hands-on learning, research discussions, and collaborative projects in neurotechnology.",
 };
 
 export default function ProgramsPage() {
   return (
     <>
-      <PageHero id="programs-hero" {...PAGE_INTROS.programs} />
-      <ProgramsBanner />
-      <ProgramList />
-      <FirstSemester />
-      <JoinCta />
+      <PageHeader id="programs" title="Programs" />
+      <PageContainer className="pt-14 pb-20 md:pt-16 md:pb-24 lg:pt-20 lg:pb-28">
+        <p className="max-w-3xl text-lead text-ink">{PROGRAMS_OVERVIEW.intro}</p>
+        <ol className="mt-12 border-t border-rule md:mt-14">
+          {PROGRAMS_OVERVIEW.programs.map((program, index) => (
+            <li
+              key={program.id}
+              id={program.id}
+              className="grid scroll-mt-28 gap-x-16 gap-y-3 border-b border-rule py-8 md:py-10 lg:grid-cols-[35fr_65fr]"
+            >
+              <h2 className="flex items-baseline gap-3 text-subheading text-ink">
+                <span className="font-mono text-caption font-normal text-cobalt tabular-nums">
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+                <Link
+                  href={program.href}
+                  className="underline-offset-4 transition-colors duration-200 hover:text-cobalt hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cobalt motion-reduce:transition-none"
+                >
+                  {program.title}
+                </Link>
+              </h2>
+              <p className="max-w-2xl text-body text-ink-soft">{program.summary}</p>
+            </li>
+          ))}
+        </ol>
+      </PageContainer>
     </>
   );
 }

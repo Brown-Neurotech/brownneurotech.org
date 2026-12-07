@@ -1,0 +1,66 @@
+# Motor Brain-Computer Interfaces. Metadata verified against Crossref or PubMed records.
+
+- id: fetz-1969
+  title: "Operant conditioning of cortical unit activity"
+  authors:
+    - "Fetz, E. E."
+  year: 1969
+  journal: "Science"
+  volume: "163"
+  issue: "3870"
+  pages: "955-958"
+  doi: "10.1126/science.163.3870.955"
+  foundational: true
+
+- id: hochberg-2006
+  title: "Neuronal ensemble control of prosthetic devices by a human with tetraplegia"
+  authors:
+    - "Hochberg, L. R."
+    - "Serruya, M. D."
+    - "Friehs, G. M."
+    - "Mukand, J. A."
+    - "Saleh, M."
+    - "Caplan, A. H."
+  year: 2006
+  journal: "Nature"
+  volume: "442"
+  issue: "7099"
+  pages: "164-171"
+  doi: "10.1038/nature04970"
+  foundational: true
+
+- id: hochberg-2012
+  title: "Reach and grasp by people with tetraplegia using a neurally controlled robotic arm"
+  authors:
+    - "Hochberg, L. R."
+    - "Bacher, D."
+    - "Jarosiewicz, B."
+    - "Masse, N. Y."
+    - "Simeral, J. D."
+    - "Vogel, J."
+  year: 2012
+  journal: "Nature"
+  volume: "485"
+  issue: "7398"
+  pages: "372-375"
+  doi: "10.1038/nature11076"
+  openAccessUrl: "https://pmc.ncbi.nlm.nih.gov/articles/PMC3640850/"
+  foundational: true
+
+- id: gilja-2015
+  title: "Clinical translation of a high-performance neural prosthesis"
+  authors:
+    - "Gilja, V."
+    - "Pandarinath, C."
+    - "Blabe, C. H."
+    - "Nuyujukian, P."
+    - "Simeral, J. D."
+    - "Sarma, A. A."
+  year: 2015
+  journal: "Nature Medicine"
+  volume: "21"
+  issue: "10"
+  pages: "1142-1145"
+  doi: "10.1038/nm.3953"
+  openAccessUrl: "https://pmc.ncbi.nlm.nih.gov/articles/PMC4805425/"
+  foundational: true
