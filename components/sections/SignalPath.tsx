@@ -6,6 +6,8 @@ import PageContainer from "@/components/layout/PageContainer";
 import Reveal from "@/components/motion/Reveal";
 import AccentText from "@/components/ui/AccentText";
 import { BCI_DEMO, type BciApplicationId } from "@/lib/content";
+import ArmOutput from "./signal-path/ArmOutput";
+import CursorOutput from "./signal-path/CursorOutput";
 import DecoderNetwork from "./signal-path/DecoderNetwork";
 import FeatureHeatmap from "./signal-path/FeatureHeatmap";
 import { SURFACE } from "./signal-path/palette";
@@ -13,7 +15,7 @@ import RecordingTraces from "./signal-path/RecordingTraces";
 import SpeechOutput from "./signal-path/SpeechOutput";
 import { createClock } from "./signal-path/timeline";
 
-/** Frame shown when motion is reduced: the decoded sentence is complete. */
+/** Frame shown when motion is reduced: the sentence is decoded, the reply is typed, and the arm is mid-drink. */
 const STATIC_TIME = 11;
 const OUTPUT_PANEL_ID = "bci-output";
 const FIGURE_HEIGHT = "h-[168px] lg:h-[180px] xl:h-[200px]";
@@ -74,6 +76,12 @@ export default function SignalPath() {
     event.currentTarget.parentElement
       ?.querySelectorAll<HTMLElement>("[role=tab]")
       [next]?.focus();
+  };
+
+  const outputs: Record<BciApplicationId, React.ReactNode> = {
+    speech: <SpeechOutput clock={clock} sentences={BCI_DEMO.sentences} />,
+    cursor: <CursorOutput clock={clock} />,
+    motor: <ArmOutput clock={clock} />,
   };
 
   const figures = [
@@ -161,14 +169,17 @@ export default function SignalPath() {
             aria-label={
               applications.find((item) => item.id === application)?.label
             }
-            className="h-[260px] rounded-[2px] border border-[#E1E7EE] bg-white md:h-[340px]"
+            className="grid h-[460px] rounded-[2px] border border-[#E1E7EE] bg-white sm:h-[340px]"
           >
-            <div
-              aria-hidden={application !== "speech"}
-              className={`h-full ${FADE} ${application === "speech" ? "opacity-100" : "opacity-0"}`}
-            >
-              <SpeechOutput clock={clock} sentences={BCI_DEMO.sentences} />
-            </div>
+            {applications.map((item) => (
+              <div
+                key={item.id}
+                aria-hidden={item.id !== application}
+                className={`col-start-1 row-start-1 min-h-0 ${FADE} ${item.id === application ? "opacity-100" : "pointer-events-none opacity-0"}`}
+              >
+                {outputs[item.id]}
+              </div>
+            ))}
           </div>
 
           <div className="mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-center text-caption text-ink-faint">

@@ -178,14 +178,18 @@ export const BCI_DEMO = {
     {
       id: "cursor",
       label: "Cursor control",
-      caption: "Decoded movement intentions guide a computer cursor.",
+      caption:
+        "Direction-tuned neurons steer the cursor; an attempted hand squeeze clicks.",
     },
     {
       id: "motor",
       label: "Motor control",
-      caption: "Decoded motor intentions control a robotic arm.",
+      caption:
+        "The same kind of signals guide a robotic arm to reach, grasp, and drink.",
     },
   ] satisfies { id: BciApplicationId; label: string; caption: string }[],
+  /** The cursor demo replies to `message` key by key; keep `reply` to four lowercase letters or fewer. */
+  cursorExchange: { message: "Are you coming to dinner?", reply: "yes" },
   /** Typed one per cycle in the speech demo; keep each to eight words or fewer. */
   sentences: [
     "It's good to hear my voice again.",
