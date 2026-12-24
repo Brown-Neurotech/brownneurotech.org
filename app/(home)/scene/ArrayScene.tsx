@@ -103,7 +103,7 @@ function ViewToggle({ view, onChange }: ViewToggleProps) {
           type="button"
           aria-pressed={view === option.value}
           onClick={() => onChange(option.value)}
-          className={`min-h-6 border-b transition-colors ${
+          className={`relative border-b pb-0.5 after:absolute after:-inset-1 transition-colors ${
             view === option.value
               ? "border-cobalt text-cobalt"
               : "border-transparent text-ink-faint hover:text-ink-soft"
