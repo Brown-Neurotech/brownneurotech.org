@@ -5,7 +5,8 @@ import Reveal from "@/components/motion/Reveal";
 import TeamCard from "@/components/sections/team/TeamCard";
 import CasedText from "@/components/ui/CasedText";
 import SectionHeading, { SECTION_BODY } from "@/components/ui/SectionHeading";
-import { TEAM, TEAM_PAGE } from "@/lib/content";
+import { TEAM_PAGE } from "@/lib/content";
+import { getTeam } from "@/lib/team";
 
 export const metadata: Metadata = {
   title: "Team",
@@ -39,7 +40,7 @@ export default function TeamPage() {
           stagger={0.06}
           className="mt-8 grid gap-module sm:grid-cols-2 lg:grid-cols-4"
         >
-          {TEAM.map((member) => (
+          {getTeam().map((member) => (
             <TeamCard key={member.name} member={member} />
           ))}
         </Reveal>

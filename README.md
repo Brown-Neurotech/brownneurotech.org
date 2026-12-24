@@ -39,6 +39,8 @@ public/models/           # 3D models
 - **Copy** lives in `lib/content.ts`; links and the sign-up form URL live in `lib/site.ts`.
   Links with an empty `href` are hidden, and the join page reads "Sign-ups open soon"
   until `SITE.signupUrl` is set.
+- **Team** members live in `content/team/`, one `firstname_lastname.yaml` per person with
+  `name`, `position`, `order` (lowest first), and an optional `photo` path under `public/`.
 - **Animation**: GSAP drives the loader, scroll reveals, the signal-path figures and the
   hero camera; import it from `@/lib/gsap` only. `motion` is used for the navbar menus.
   Markup renders in its finished state and animations add the starting state, so

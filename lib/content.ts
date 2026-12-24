@@ -245,22 +245,6 @@ export const BCI_DEMO = {
   ],
 };
 
-export type TeamMember = {
-  name: string;
-  role: string;
-  classYear: string;
-  /** What the role covers, in one sentence. */
-  focus: string;
-  founder?: boolean;
-  /** Path under /public, e.g. "/images/team/name.jpg". A plain placeholder is shown until set. */
-  photo?: string;
-  /** LinkedIn or personal site; makes the name a link. */
-  link?: string;
-};
-
-const CO_PRESIDENT_FOCUS =
-  "Sets the club's direction, coordinates its activities and projects, and represents Brown Neurotech to faculty, researchers, and partners.";
-
 export const EVENTS_PAGE = {
   heading: "events",
   subtitle: "Workshops, reading groups, talks, and hackathons.",
@@ -270,40 +254,6 @@ export const TEAM_PAGE = {
   heading: "meet the team",
   subtitle: "the people behind Brown Neurotech.",
 };
-
-export const TEAM: TeamMember[] = [
-  {
-    name: "Heewon Seo",
-    role: "Co-President",
-    classYear: "2028",
-    focus: CO_PRESIDENT_FOCUS,
-    founder: true,
-    photo: "/images/team/heewon-seo.jpg",
-  },
-  {
-    name: "Aida Abkenova",
-    role: "Co-President",
-    classYear: "2028",
-    focus: CO_PRESIDENT_FOCUS,
-    founder: true,
-    photo: "/images/team/aida-abkenova.png",
-  },
-  {
-    name: "Youwei Zhen",
-    role: "Technical Lead",
-    classYear: "2028",
-    focus:
-      "Coordinates the hands-on software and hardware projects and supports members with technical development.",
-    photo: "/images/team/youwei-zhen.jpeg",
-  },
-  {
-    name: "AJ Schulman",
-    role: "Advisor",
-    classYear: "2027",
-    focus: "Gives technical guidance on projects, workshops, and activities.",
-    photo: "/images/team/aj-schulman.png",
-  },
-];
 
 export const JOIN = {
   heading: "join Brown Neurotech",
