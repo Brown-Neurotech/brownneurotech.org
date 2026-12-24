@@ -28,12 +28,54 @@ const COLORS = {
 // symmetric around the assembled bounding-box centre so the model stays centred.
 // Shanks and collars are 12-sided, so thresholds below 30° outline every facet.
 export const LAYERS = [
-  { name: "WireBundle", label: "Wire bundle", offset: -2.75, edgeThreshold: 0, outlineOpacity: 0, silhouette: false },
-  { name: "BondPads", label: "Bond pads", offset: -1.75, edgeThreshold: 15, outlineOpacity: 0.4, silhouette: false },
-  { name: "Substrate", label: "Substrate", offset: -0.6, edgeThreshold: 30, outlineOpacity: 0.6, silhouette: false },
-  { name: "Insulation", label: "Insulation", offset: 0.3, edgeThreshold: 35, outlineOpacity: 0.5, silhouette: false },
-  { name: "ElectrodeShanks", label: "Electrode shanks", offset: 1.6, edgeThreshold: 35, outlineOpacity: 0.45, silhouette: true },
-  { name: "RecordingTips", label: "Recording tips", offset: 2.75, edgeThreshold: 0, outlineOpacity: 0, silhouette: false },
+  {
+    name: "WireBundle",
+    label: "Wire bundle",
+    offset: -2.75,
+    edgeThreshold: 0,
+    outlineOpacity: 0,
+    silhouette: false,
+  },
+  {
+    name: "BondPads",
+    label: "Bond pads",
+    offset: -1.75,
+    edgeThreshold: 15,
+    outlineOpacity: 0.4,
+    silhouette: false,
+  },
+  {
+    name: "Substrate",
+    label: "Substrate",
+    offset: -0.6,
+    edgeThreshold: 30,
+    outlineOpacity: 0.6,
+    silhouette: false,
+  },
+  {
+    name: "Insulation",
+    label: "Insulation",
+    offset: 0.3,
+    edgeThreshold: 35,
+    outlineOpacity: 0.5,
+    silhouette: false,
+  },
+  {
+    name: "ElectrodeShanks",
+    label: "Electrode shanks",
+    offset: 1.6,
+    edgeThreshold: 35,
+    outlineOpacity: 0.45,
+    silhouette: true,
+  },
+  {
+    name: "RecordingTips",
+    label: "Recording tips",
+    offset: 2.75,
+    edgeThreshold: 0,
+    outlineOpacity: 0,
+    silhouette: false,
+  },
 ] as const;
 
 /** How much of the explode each layer waits before moving: outer layers lead. */
@@ -90,10 +132,19 @@ type ElectrodeArrayProps = {
 function layerSpread(explode: number, index: number, count: number) {
   const centre = (count - 1) / 2;
   const wait = (1 - Math.abs(index - centre) / centre) * EXPLODE_STAGGER;
-  return THREE.MathUtils.smootherstep(explode * (1 + EXPLODE_STAGGER) - wait, 0, 1);
+  return THREE.MathUtils.smootherstep(
+    explode * (1 + EXPLODE_STAGGER) - wait,
+    0,
+    1,
+  );
 }
 
-function placeLabel(element: HTMLElement, left: number, top: number, opacity: number) {
+function placeLabel(
+  element: HTMLElement,
+  left: number,
+  top: number,
+  opacity: number,
+) {
   element.style.transform = `translate3d(${left.toFixed(1)}px, ${top.toFixed(1)}px, 0)`;
   element.style.opacity = opacity.toFixed(3);
 }
@@ -159,16 +210,25 @@ function buildArray(scene: THREE.Object3D) {
   const substrateMaterial = track(flatMaterial(COLORS.substrate));
   const wireMaterial = track(flatMaterial(COLORS.wire));
 
-  const electrodes: Electrode[] = Array.from({ length: ELECTRODE_COUNT }, (_, i) => ({
-    channel: i + 1,
-    shankMaterial: track(flatMaterial(COLORS.shank)),
-    tipMaterial: track(flatMaterial(COLORS.tip)),
-    tip: null,
-  }));
+  const electrodes: Electrode[] = Array.from(
+    { length: ELECTRODE_COUNT },
+    (_, i) => ({
+      channel: i + 1,
+      shankMaterial: track(flatMaterial(COLORS.shank)),
+      tipMaterial: track(flatMaterial(COLORS.tip)),
+      tip: null,
+    }),
+  );
 
   const layers: Layer[] = [];
 
-  for (const { name, offset, edgeThreshold, outlineOpacity, silhouette } of LAYERS) {
+  for (const {
+    name,
+    offset,
+    edgeThreshold,
+    outlineOpacity,
+    silhouette,
+  } of LAYERS) {
     const group = model.getObjectByName(name);
     if (!group) continue;
 
@@ -249,7 +309,12 @@ function buildArray(scene: THREE.Object3D) {
     });
   }
 
-  return { model, electrodes, layers, dispose: () => disposables.forEach((d) => d.dispose()) };
+  return {
+    model,
+    electrodes,
+    layers,
+    dispose: () => disposables.forEach((d) => d.dispose()),
+  };
 }
 
 export default function ElectrodeArray({
@@ -311,7 +376,9 @@ export default function ElectrodeArray({
     const m = motion.current;
     const t = clock.getElapsedTime();
     const ease = (current: number, target: number, lambda: number) =>
-      reducedMotion ? target : THREE.MathUtils.damp(current, target, lambda, delta);
+      reducedMotion
+        ? target
+        : THREE.MathUtils.damp(current, target, lambda, delta);
 
     if (!interactive()) m.hovered = null;
     gl.domElement.style.cursor = m.hovered === null ? "grab" : "pointer";
@@ -322,7 +389,11 @@ export default function ElectrodeArray({
     });
 
     for (let i = 0; i < ELECTRODE_COUNT; i++) {
-      m.highlight[i] = ease(m.highlight[i], i === m.hovered || i === selected ? 1 : 0, 14);
+      m.highlight[i] = ease(
+        m.highlight[i],
+        i === m.hovered || i === selected ? 1 : 0,
+        14,
+      );
 
       if (still) {
         m.activity[i] = 0;
@@ -399,14 +470,19 @@ export default function ElectrodeArray({
 
     // Layer labels: beside each layer's right edge, fading in as the layers part.
     if (labels?.current) {
-      const shown = interactive() ? THREE.MathUtils.smoothstep(m.explode, 0.55, 1) : 0;
+      const shown = interactive()
+        ? THREE.MathUtils.smoothstep(m.explode, 0.55, 1)
+        : 0;
       layers.forEach((layer, index) => {
         const element = labels.current?.querySelector<HTMLElement>(
           `[data-layer="${layer.name}"]`,
         );
         if (!element) return;
         const [right, low, high] = m.edge.subarray(index * 3, index * 3 + 3);
-        const left = Math.min(size.width / 2 + right * ortho.zoom + 10, size.width - LABEL_ROOM);
+        const left = Math.min(
+          size.width / 2 + right * ortho.zoom + 10,
+          size.width - LABEL_ROOM,
+        );
         const top = size.height / 2 - ((low + high) / 2) * ortho.zoom;
         placeLabel(element, left, top, shown);
       });
@@ -440,7 +516,8 @@ export default function ElectrodeArray({
           if (!interactive()) return;
           event.stopPropagation();
           const index = electrodeAt(event);
-          if (index !== null && index !== motion.current.hovered) pulseFrom(event);
+          if (index !== null && index !== motion.current.hovered)
+            pulseFrom(event);
           motion.current.hovered = index;
         }}
         onPointerLeave={() => {

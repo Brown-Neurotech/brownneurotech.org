@@ -53,7 +53,10 @@ function IllustrationFrame({
   );
 }
 
-export function PaperReadingIllustration({ tone, className }: IllustrationProps) {
+export function PaperReadingIllustration({
+  tone,
+  className,
+}: IllustrationProps) {
   return (
     <IllustrationFrame tone={tone} className={className}>
       <g transform="translate(15 5)">
@@ -62,7 +65,9 @@ export function PaperReadingIllustration({ tone, className }: IllustrationProps)
           fill={tone.fills[1]}
           className={`${MOVING} origin-center [transform-box:fill-box] motion-safe:group-hover:translate-x-[6px] motion-safe:group-hover:rotate-[3deg]`}
         />
-        <g className={`${MOVING} motion-safe:group-hover:-translate-x-[4px] motion-safe:group-hover:-translate-y-[2px]`}>
+        <g
+          className={`${MOVING} motion-safe:group-hover:-translate-x-[4px] motion-safe:group-hover:-translate-y-[2px]`}
+        >
           <path d="M78 15H164V130H78Z" fill={tone.fills[0]} />
           <path d="M90 28H151M90 35H137M90 47H152M90 54H152M90 61H140" />
           <rect x="90" y="72" width="62" height="33" />
@@ -139,4 +144,3 @@ export function WorkshopsIllustration({ tone, className }: IllustrationProps) {
     </IllustrationFrame>
   );
 }
-

@@ -383,7 +383,16 @@ export default function NeuralBackground({
       window.removeEventListener("scroll", onScroll);
       listeners.delete(onPulse);
     };
-  }, [reducedMotion, still, fixed, dotRest, dotActive, bandAlpha, dotAlpha, response]);
+  }, [
+    reducedMotion,
+    still,
+    fixed,
+    dotRest,
+    dotActive,
+    bandAlpha,
+    dotAlpha,
+    response,
+  ]);
 
   return (
     <canvas

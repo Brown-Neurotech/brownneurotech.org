@@ -53,7 +53,8 @@ function hemisphere(side: number): Surface {
 
     const width = HALF_WIDTH * (1 - 0.1 * x);
     let y = rho * HALF_HEIGHT * (up >= 0 ? up : up * 0.72);
-    const z = MEDIAL * HALF_WIDTH + rho * width * (out >= 0 ? out : out * MEDIAL);
+    const z =
+      MEDIAL * HALF_WIDTH + rho * width * (out >= 0 ? out : out * MEDIAL);
 
     // Temporal lobe: the lower lateral surface hangs down below the mid-section.
     if (up < 0) {
@@ -79,13 +80,20 @@ function ellipsoid(center: THREE.Vector3, radii: THREE.Vector3): Surface {
   };
 }
 
-function tube(from: THREE.Vector3, to: THREE.Vector3, r0: number, r1: number): Surface {
+function tube(
+  from: THREE.Vector3,
+  to: THREE.Vector3,
+  r0: number,
+  r1: number,
+): Surface {
   return (u, v, target) => {
     const phi = 2 * Math.PI * v;
     const radius = THREE.MathUtils.lerp(r0, r1, u);
     return target
       .lerpVectors(from, to, u)
-      .add(new THREE.Vector3(radius * Math.cos(phi), 0, radius * Math.sin(phi)));
+      .add(
+        new THREE.Vector3(radius * Math.cos(phi), 0, radius * Math.sin(phi)),
+      );
   };
 }
 
@@ -101,7 +109,10 @@ function sample(surface: Surface, segmentsU: number, segmentsV: number): Grid {
   const point = new THREE.Vector3();
   for (let i = 0; i <= segmentsU; i++) {
     for (let j = 0; j < segmentsV; j++) {
-      surface(i / segmentsU, j / segmentsV, point).toArray(positions, (i * segmentsV + j) * 3);
+      surface(i / segmentsU, j / segmentsV, point).toArray(
+        positions,
+        (i * segmentsV + j) * 3,
+      );
     }
   }
   return { positions, segmentsU, segmentsV };
@@ -112,7 +123,10 @@ function sample(surface: Surface, segmentsU: number, segmentsV: number): Grid {
  * so the surface shades as continuous rather than faceted. `grooves` darkens
  * the folds.
  */
-function shadedMesh({ positions, segmentsU, segmentsV }: Grid, grooves?: Float32Array) {
+function shadedMesh(
+  { positions, segmentsU, segmentsV }: Grid,
+  grooves?: Float32Array,
+) {
   const center = new THREE.Box3()
     .setFromArray(positions as unknown as number[])
     .getCenter(new THREE.Vector3());
@@ -167,21 +181,34 @@ function shadedMesh({ positions, segmentsU, segmentsV }: Grid, grooves?: Float32
       tone.copy(TONE_SURFACE);
       if (grooves) tone.lerp(TONE_GROOVE, grooves[index] * 0.6);
 
-      vertices.push(positions[index * 3], positions[index * 3 + 1], positions[index * 3 + 2]);
+      vertices.push(
+        positions[index * 3],
+        positions[index * 3 + 1],
+        positions[index * 3 + 2],
+      );
       vertexNormals.push(normal.x, normal.y, normal.z);
       colors.push(tone.r, tone.g, tone.b);
     }
   }
 
   const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute("position", new THREE.Float32BufferAttribute(vertices, 3));
-  geometry.setAttribute("normal", new THREE.Float32BufferAttribute(vertexNormals, 3));
+  geometry.setAttribute(
+    "position",
+    new THREE.Float32BufferAttribute(vertices, 3),
+  );
+  geometry.setAttribute(
+    "normal",
+    new THREE.Float32BufferAttribute(vertexNormals, 3),
+  );
   geometry.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
   return geometry;
 }
 
 /** Marching squares over the grid: line segments where `field` crosses zero. */
-function contourLines({ positions, segmentsU, segmentsV }: Grid, field: Float32Array) {
+function contourLines(
+  { positions, segmentsU, segmentsV }: Grid,
+  field: Float32Array,
+) {
   const segments: number[] = [];
   const a = new THREE.Vector3();
   const b = new THREE.Vector3();
@@ -226,8 +253,12 @@ function ringLines({ positions, segmentsV }: Grid, rows: number[]) {
       const p = (i * segmentsV + j) * 3;
       const q = (i * segmentsV + ((j + 1) % segmentsV)) * 3;
       segments.push(
-        positions[p], positions[p + 1], positions[p + 2],
-        positions[q], positions[q + 1], positions[q + 2],
+        positions[p],
+        positions[p + 1],
+        positions[p + 2],
+        positions[q],
+        positions[q + 1],
+        positions[q + 2],
       );
     }
   }
@@ -236,14 +267,21 @@ function ringLines({ positions, segmentsV }: Grid, rows: number[]) {
 
 type Folded = { grid: Grid; field: Float32Array; grooves: Float32Array };
 
-function foldedHemisphere(side: number, noise: ReturnType<typeof createNoise>): Folded {
+function foldedHemisphere(
+  side: number,
+  noise: ReturnType<typeof createNoise>,
+): Folded {
   const grid = sample(hemisphere(side), SEGMENTS_U, SEGMENTS_V);
   const { positions } = grid;
   const count = positions.length / 3;
   const field = new Float32Array(count);
   const grooves = new Float32Array(count);
 
-  const core = new THREE.Vector3(0, -0.05, side * (FISSURE + MEDIAL * HALF_WIDTH));
+  const core = new THREE.Vector3(
+    0,
+    -0.05,
+    side * (FISSURE + MEDIAL * HALF_WIDTH),
+  );
   const p = new THREE.Vector3();
   const direction = new THREE.Vector3();
 
@@ -253,11 +291,16 @@ function foldedHemisphere(side: number, noise: ReturnType<typeof createNoise>): 
     // A little domain warping turns round blobs into winding, gyrus-like bands.
     const wx = noise(p.x * 2.1 + 11, p.y * 2.1, p.z * 2.1) * 0.22;
     const wy = noise(p.x * 2.1, p.y * 2.1 + 23, p.z * 2.1) * 0.22;
-    const value = noise((p.x + wx) * f, (p.y + wy) * f * 1.15, p.z * f + side * 40);
+    const value = noise(
+      (p.x + wx) * f,
+      (p.y + wy) * f * 1.15,
+      p.z * f + side * 40,
+    );
 
     const groove = 1 - smoothstep(Math.abs(value), 0, GROOVE_WIDTH);
     // Keep the flat medial face nearly smooth so the hemispheres never touch.
-    const medial = 0.2 + 0.8 * smoothstep(side * p.z, FISSURE + 0.1, FISSURE + 0.26);
+    const medial =
+      0.2 + 0.8 * smoothstep(side * p.z, FISSURE + 0.1, FISSURE + 0.26);
     const lift = FOLD_HEIGHT * medial * (1 - groove);
 
     direction.copy(p).sub(core).normalize();
@@ -274,7 +317,11 @@ function foldedHemisphere(side: number, noise: ReturnType<typeof createNoise>): 
 function settle(folded: Folded, side: number) {
   const { positions } = folded.grid;
   const sunk = positions.slice();
-  const core = new THREE.Vector3(0, -0.05, side * (FISSURE + MEDIAL * HALF_WIDTH));
+  const core = new THREE.Vector3(
+    0,
+    -0.05,
+    side * (FISSURE + MEDIAL * HALF_WIDTH),
+  );
   const p = new THREE.Vector3();
   const direction = new THREE.Vector3();
   for (let i = 0; i < sunk.length / 3; i++) {
@@ -323,7 +370,10 @@ export function buildBrain(): BrainModel {
 
   // Cerebellum: tucked under the back of the cerebrum, drawn with horizontal folia.
   const cerebellum = sample(
-    ellipsoid(new THREE.Vector3(-0.6, -0.5, 0), new THREE.Vector3(0.36, 0.27, 0.56)),
+    ellipsoid(
+      new THREE.Vector3(-0.6, -0.5, 0),
+      new THREE.Vector3(0.36, 0.27, 0.56),
+    ),
     10,
     16,
   );
@@ -331,7 +381,12 @@ export function buildBrain(): BrainModel {
   segments.push(...ringLines(cerebellum, [2, 3, 4, 5, 6, 7, 8]));
 
   const stem = sample(
-    tube(new THREE.Vector3(-0.3, -0.42, 0), new THREE.Vector3(-0.47, -1.04, 0), 0.13, 0.075),
+    tube(
+      new THREE.Vector3(-0.3, -0.42, 0),
+      new THREE.Vector3(-0.47, -1.04, 0),
+      0.13,
+      0.075,
+    ),
     3,
     10,
   );

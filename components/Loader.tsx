@@ -21,7 +21,8 @@ const MAX_WAIT = 6;
 function shouldSkip() {
   try {
     return (
-      sessionStorage.getItem(BOOT_FLAG) !== null || window.matchMedia(REDUCED_MOTION).matches
+      sessionStorage.getItem(BOOT_FLAG) !== null ||
+      window.matchMedia(REDUCED_MOTION).matches
     );
   } catch {
     return false;
@@ -78,7 +79,12 @@ export default function Loader() {
       };
 
       timeline
-        .to(progress, { online: HOLD_AT, duration: HOLD_AT * STAGGER, ease: "none", onUpdate: paint })
+        .to(progress, {
+          online: HOLD_AT,
+          duration: HOLD_AT * STAGGER,
+          ease: "none",
+          onUpdate: paint,
+        })
         .addPause("+=0", () => {
           if (!hasBootHolds()) return resume();
           unsubscribe = onBootChange(() => {
@@ -92,7 +98,11 @@ export default function Loader() {
           ease: "none",
           onUpdate: paint,
         })
-        .to(panel, { yPercent: -100, duration: 0.75, ease: EASE_IN_OUT }, `+=${ACTIVATION}`)
+        .to(
+          panel,
+          { yPercent: -100, duration: 0.75, ease: EASE_IN_OUT },
+          `+=${ACTIVATION}`,
+        )
         // Entrance animations start while the curtain is still lifting.
         .add(finishBoot, "-=0.5")
         .add(() => setDone(true));

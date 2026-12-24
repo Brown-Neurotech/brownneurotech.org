@@ -3,9 +3,7 @@ import AmbientPage from "@/components/AmbientPage";
 import PageContainer from "@/components/PageContainer";
 import Reveal from "@/components/Reveal";
 import type { EventListing } from "./EventCard";
-import EventDirectory, {
-  type EventDay,
-} from "./EventDirectory";
+import EventDirectory, { type EventDay } from "./EventDirectory";
 import SectionHeading, { SECTION_BODY } from "@/components/SectionHeading";
 import { getEventSchedule, type ClubEvent } from "@/lib/events";
 
@@ -78,10 +76,7 @@ export default async function EventsPage() {
       <PageContainer className="pt-stage pb-stage">
         <Reveal y={10}>
           <header data-ambient-quiet className="max-w-2xl">
-            <SectionHeading
-              as="h1"
-              title="events"
-            />
+            <SectionHeading as="h1" title="events" />
             <p className={`mt-3 ${SECTION_BODY}`}>
               Workshops, reading groups, talks, and hackathons.
             </p>

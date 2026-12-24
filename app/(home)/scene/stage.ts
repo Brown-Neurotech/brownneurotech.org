@@ -31,7 +31,9 @@ export function createStage(progress: number): Stage {
 export function updateStage(stage: Stage, brainCenter: THREE.Vector3) {
   const remaining = 1 - stage.progress;
   stage.zoom = Math.pow(ZOOM_OUT, remaining);
-  stage.shift.copy(brainCenter).multiplyScalar((-remaining * ZOOM_OUT) / stage.zoom);
+  stage.shift
+    .copy(brainCenter)
+    .multiplyScalar((-remaining * ZOOM_OUT) / stage.zoom);
 }
 
 /** The brain fades out through the middle of the dive, leaving the array on paper. */

@@ -31,8 +31,8 @@ export default function HomeMission() {
               Who can join?
             </h3>
             <p className={`mt-2 ${SECTION_BODY}`}>
-              Students from every discipline and experience level are welcome. No
-              prior experience is required.
+              Students from every discipline and experience level are welcome.
+              No prior experience is required.
             </p>
             <TextLink href="/join" className="mt-auto pt-4">
               Get involved

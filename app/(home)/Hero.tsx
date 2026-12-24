@@ -53,7 +53,10 @@ export default function Hero() {
   const showPage = () => release.current?.();
 
   return (
-    <section aria-labelledby="hero-heading" className="relative overflow-hidden">
+    <section
+      aria-labelledby="hero-heading"
+      className="relative overflow-hidden"
+    >
       <div className="relative pt-16 lg:min-h-svh">
         <div className="h-[400px] md:h-[520px] lg:absolute lg:top-16 lg:right-0 lg:bottom-0 lg:h-auto lg:w-[57%]">
           <SceneBoundary onError={showPage}>

@@ -45,7 +45,10 @@ function waveform(words: string[]) {
     const bars = Array.from({ length: count }, (_, index) => {
       const envelope = Math.sin((Math.PI * (index + 0.5)) / count) ** 0.7;
       // Rounded so server and browser, whose Math.sin can differ in the last digit, render identical markup.
-      const height = Math.round(Math.max(2, envelope * (0.35 + 0.65 * random()) * WAVE_HEIGHT) * 100) / 100;
+      const height =
+        Math.round(
+          Math.max(2, envelope * (0.35 + 0.65 * random()) * WAVE_HEIGHT) * 100,
+        ) / 100;
       return { x: x + index * BAR_PITCH, height };
     });
     x += (count + BARS_BETWEEN_WORDS) * BAR_PITCH;
@@ -72,7 +75,9 @@ export default function SpeechOutput({ clock }: { clock: Clock }) {
       sentenceRef.current?.children ?? [],
       (word) => Array.from(word.children) as HTMLElement[],
     );
-    const segments = Array.from(waveRef.current?.children ?? []) as SVGGElement[];
+    const segments = Array.from(
+      waveRef.current?.children ?? [],
+    ) as SVGGElement[];
     const caret = caretRef.current;
     if (!caret) return;
 
@@ -97,7 +102,9 @@ export default function SpeechOutput({ clock }: { clock: Clock }) {
         let typed = 0;
         wordCharacters.forEach((character, position) => {
           const shown =
-            smoothstep((phase - start - position * CHARACTER_INTERVAL) / CHARACTER_FADE) * clear;
+            smoothstep(
+              (phase - start - position * CHARACTER_INTERVAL) / CHARACTER_FADE,
+            ) * clear;
           character.style.opacity = shown.toFixed(3);
           typed += shown / wordCharacters.length;
           if (shown > 0.5) {
@@ -120,14 +127,20 @@ export default function SpeechOutput({ clock }: { clock: Clock }) {
 
       // The caret sits after the last typed character, or before the first one.
       const anchor: HTMLElement = lastTyped ?? characters[0][0];
-      const left = lastTyped ? anchor.offsetLeft + anchor.offsetWidth + 3 : anchor.offsetLeft - 5;
+      const left = lastTyped
+        ? anchor.offsetLeft + anchor.offsetWidth + 3
+        : anchor.offsetLeft - 5;
       caret.style.height = `${anchor.offsetHeight * 0.74}px`;
       caret.style.transform = `translate(${left}px, ${anchor.offsetTop + anchor.offsetHeight * 0.13}px)`;
 
       // Solid while typing, blinking once the typing pauses.
       const idle = lastTyped ? phase - lastTypedAt - CARET_HOLD : phase;
       const blink =
-        idle < 0 ? 1 : clamp01(0.5 + 2 * Math.cos((2 * Math.PI * idle) / CARET_BLINK_PERIOD));
+        idle < 0
+          ? 1
+          : clamp01(
+              0.5 + 2 * Math.cos((2 * Math.PI * idle) / CARET_BLINK_PERIOD),
+            );
       caret.style.opacity = (blink * clear).toFixed(3);
     });
   }, [clock, sentenceIndex]);
@@ -167,7 +180,10 @@ export default function SpeechOutput({ clock }: { clock: Clock }) {
         preserveAspectRatio="none"
       >
         {wave.segments.map((word, index) => (
-          <g key={index} style={{ opacity: PENDING_OPACITY, fill: DATA_COLORS.blue }}>
+          <g
+            key={index}
+            style={{ opacity: PENDING_OPACITY, fill: DATA_COLORS.blue }}
+          >
             {word.map((bar) => (
               <rect
                 key={bar.x}

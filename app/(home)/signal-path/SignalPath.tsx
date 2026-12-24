@@ -21,13 +21,15 @@ const OUTPUT_PANEL_ID = "bci-output";
 /** The three pipeline figures share one size. */
 const FIGURE_HEIGHT = "h-40 lg:h-44";
 const FIGURE = `overflow-hidden rounded-md ${FIGURE_HEIGHT}`;
-const FADE =
-  "transition-opacity duration-500 ease-in-out";
+const FADE = "transition-opacity duration-500 ease-in-out";
 const PANEL_TEXT = "text-[15px] leading-snug text-ink-soft";
 
 const STAGES = [
   { title: "Record", body: "Capture electrical activity from the brain." },
-  { title: "Process", body: "Extract meaningful features from neural signals." },
+  {
+    title: "Process",
+    body: "Extract meaningful features from neural signals.",
+  },
   { title: "Decode", body: "Estimate the user's intended actions." },
 ];
 
@@ -123,7 +125,10 @@ export default function SignalPath() {
       <Reveal y={10}>
         <Card>
           <div className="mx-auto max-w-[700px] text-center">
-            <SectionHeading id="signal-path-heading" title="How do BCIs work?" />
+            <SectionHeading
+              id="signal-path-heading"
+              title="How do BCIs work?"
+            />
             <p className={`mt-3 ${SECTION_BODY}`}>
               Brain-computer interfaces translate{" "}
               <span className="text-cobalt">neural activity</span> into commands
@@ -133,16 +138,16 @@ export default function SignalPath() {
 
           <ol className="mt-8 grid gap-y-3 lg:grid-cols-3 lg:gap-x-10">
             {STAGES.map((stage, index) => (
-                <li key={stage.title} className="relative text-center">
-                  {index > 0 && <FlowArrow />}
-                  <div className={FIGURE} style={{ backgroundColor: SURFACE }}>
-                    {figures[index]}
-                  </div>
-                  <h3 className="mt-3 text-[15px] font-semibold text-ink">
-                    {stage.title}
-                  </h3>
-                  <p className={`mt-1 ${PANEL_TEXT}`}>{stage.body}</p>
-                </li>
+              <li key={stage.title} className="relative text-center">
+                {index > 0 && <FlowArrow />}
+                <div className={FIGURE} style={{ backgroundColor: SURFACE }}>
+                  {figures[index]}
+                </div>
+                <h3 className="mt-3 text-[15px] font-semibold text-ink">
+                  {stage.title}
+                </h3>
+                <p className={`mt-1 ${PANEL_TEXT}`}>{stage.body}</p>
+              </li>
             ))}
           </ol>
 

@@ -36,7 +36,12 @@ export default function EventDirectory({
   return (
     <div>
       <div className="border-b border-line">
-        <div role="tablist" aria-label="Events" onKeyDown={handleTabListKeys} className="flex gap-6">
+        <div
+          role="tablist"
+          aria-label="Events"
+          onKeyDown={handleTabListKeys}
+          className="flex gap-6"
+        >
           {TABS.map((item) => {
             const selected = item.id === active;
             return (
@@ -49,7 +54,7 @@ export default function EventDirectory({
                 aria-controls="events-panel"
                 tabIndex={selected ? 0 : -1}
                 onClick={() => setActive(item.id)}
-                                className={`-mb-px border-b-2 pb-2.5 text-[15px] font-medium transition-colors ${
+                className={`-mb-px border-b-2 pb-2.5 text-[15px] font-medium transition-colors ${
                   selected
                     ? "border-cobalt text-ink"
                     : "border-transparent text-ink-soft hover:text-ink"

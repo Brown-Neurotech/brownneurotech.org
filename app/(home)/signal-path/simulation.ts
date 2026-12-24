@@ -243,8 +243,12 @@ function generate(): Simulation {
       power[Math.floor(i / SAMPLES_PER_BIN)] +=
         Math.abs(value) / SAMPLES_PER_BIN;
     });
-    features.push(normalizeRow(smoothCircular(crossings, FEATURE_SMOOTHING_BINS.crossings)));
-    features.push(normalizeRow(smoothCircular(power, FEATURE_SMOOTHING_BINS.power)));
+    features.push(
+      normalizeRow(smoothCircular(crossings, FEATURE_SMOOTHING_BINS.crossings)),
+    );
+    features.push(
+      normalizeRow(smoothCircular(power, FEATURE_SMOOTHING_BINS.power)),
+    );
   }
 
   const rowsPerInput = Math.ceil(features.length / DECODER_INPUTS);

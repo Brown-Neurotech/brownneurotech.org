@@ -119,7 +119,8 @@ export default async function ReadingGroupPage() {
               Foundational Reading List
             </h2>
             <p className="mt-3 text-body text-ink-soft">
-              Selected research papers covering the foundations and major developments in neurotechnology.
+              Selected research papers covering the foundations and major
+              developments in neurotechnology.
             </p>
             <div className="mt-10 space-y-10">
               {categories.map((category) => (

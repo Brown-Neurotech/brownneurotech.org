@@ -39,7 +39,8 @@ export default function ProgramsPage() {
       <PageHeader title="Programs" />
       <PageContainer className="pt-14 pb-20 md:pt-16 md:pb-24 lg:pt-20 lg:pb-28">
         <p className="max-w-3xl text-lead text-ink">
-          Explore neurotechnology through hands-on learning, research discussions, and collaborative projects.
+          Explore neurotechnology through hands-on learning, research
+          discussions, and collaborative projects.
         </p>
         <ol className="mt-12 border-t border-rule md:mt-14">
           {PROGRAMS.map((program, index) => (

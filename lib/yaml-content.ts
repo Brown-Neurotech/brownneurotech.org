@@ -25,6 +25,10 @@ export function text(fields: Fields, key: string, where: string): string {
   throw new ContentError(`${where}: "${key}" is required`);
 }
 
-export function optionalText(fields: Fields, key: string, where: string): string | undefined {
+export function optionalText(
+  fields: Fields,
+  key: string,
+  where: string,
+): string | undefined {
   return fields[key] === undefined ? undefined : text(fields, key, where);
 }

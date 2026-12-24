@@ -53,8 +53,17 @@ export default function Brain({ model, placement, stage }: BrainProps) {
           polygonOffsetUnits={1}
         />
       </mesh>
-      <lineSegments geometry={model.lines} raycast={ignoreRaycast} renderOrder={2}>
-        <lineBasicMaterial ref={ink} color={INK} transparent toneMapped={false} />
+      <lineSegments
+        geometry={model.lines}
+        raycast={ignoreRaycast}
+        renderOrder={2}
+      >
+        <lineBasicMaterial
+          ref={ink}
+          color={INK}
+          transparent
+          toneMapped={false}
+        />
       </lineSegments>
     </group>
   );

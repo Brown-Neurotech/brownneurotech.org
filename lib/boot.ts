@@ -11,7 +11,6 @@ import { BOOT_FLAG } from "./boot-flag";
  * released, then `finishBoot()` lets entrance animations start.
  */
 
-
 let ready = false;
 let holds = 0;
 const listeners = new Set<() => void>();

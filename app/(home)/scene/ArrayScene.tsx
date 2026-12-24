@@ -185,7 +185,9 @@ export default function ArrayScene({ onReady }: ArraySceneProps) {
   useEffect(() => {
     const element = container.current;
     if (!element) return;
-    const observer = new IntersectionObserver(([entry]) => setOnScreen(entry.isIntersecting));
+    const observer = new IntersectionObserver(([entry]) =>
+      setOnScreen(entry.isIntersecting),
+    );
     observer.observe(element);
     return () => observer.disconnect();
   }, []);
@@ -237,8 +239,8 @@ export default function ArrayScene({ onReady }: ArraySceneProps) {
       <p className="sr-only">
         Interactive 3D model of a 10 by 10 microelectrode array, shown at three
         scales: implanted in the cortex of a brain, up close, and separated into
-        its layers. From bottom to top the layers are the wire bundle, bond pads,
-        substrate, insulation, electrode shanks, and recording tips.
+        its layers. From bottom to top the layers are the wire bundle, bond
+        pads, substrate, insulation, electrode shanks, and recording tips.
       </p>
       <div className="relative min-h-0 flex-1">
         <Canvas
@@ -291,8 +293,11 @@ export default function ArrayScene({ onReady }: ArraySceneProps) {
         </Canvas>
 
         <LayerLabels ref={layerLabels} />
-        <SiteMarker ref={marker} visible={loaded && view === "brain"}
-          still={still} />
+        <SiteMarker
+          ref={marker}
+          visible={loaded && view === "brain"}
+          still={still}
+        />
       </div>
 
       <figcaption className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 px-gutter pt-3 pb-6 lg:pl-0">

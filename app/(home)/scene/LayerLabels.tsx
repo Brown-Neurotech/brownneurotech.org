@@ -5,9 +5,17 @@ import { LAYERS } from "./ElectrodeArray";
  * the canvas; <ElectrodeArray> moves each label beside its layer every frame and
  * fades them in as the layers separate.
  */
-export default function LayerLabels({ ref }: { ref: React.Ref<HTMLDivElement> }) {
+export default function LayerLabels({
+  ref,
+}: {
+  ref: React.Ref<HTMLDivElement>;
+}) {
   return (
-    <div ref={ref} aria-hidden className="pointer-events-none absolute inset-0 hidden sm:block">
+    <div
+      ref={ref}
+      aria-hidden
+      className="pointer-events-none absolute inset-0 hidden sm:block"
+    >
       {LAYERS.map((layer, index) => (
         <div
           key={layer.name}

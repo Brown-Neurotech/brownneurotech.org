@@ -18,10 +18,7 @@ export default function TeamPage() {
       <PageContainer className="pt-stage pb-stage">
         <Reveal y={10}>
           <header data-ambient-quiet className="max-w-2xl">
-            <SectionHeading
-              as="h1"
-              title="meet the team"
-            />
+            <SectionHeading as="h1" title="meet the team" />
             <p className={`mt-3 ${SECTION_BODY}`}>
               <CasedText>the people behind Brown Neurotech.</CasedText>
             </p>

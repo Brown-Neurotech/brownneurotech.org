@@ -30,7 +30,9 @@ export function placeBrain(brain: BrainModel): BrainPlacement {
   const toScene = (local: THREE.Vector3) =>
     local.clone().multiplyScalar(BRAIN_SCALE).applyQuaternion(quaternion);
 
-  const position = toScene(brain.site).negate().setY(-toScene(brain.site).y + SURFACE_Y);
+  const position = toScene(brain.site)
+    .negate()
+    .setY(-toScene(brain.site).y + SURFACE_Y);
   const center = toScene(brain.center).add(position);
 
   return { position, quaternion, scale: BRAIN_SCALE, center };

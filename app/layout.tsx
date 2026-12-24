@@ -58,7 +58,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </a>
         <Loader />
         <Navbar />
-        <main id="main" tabIndex={-1} className="flex flex-1 flex-col outline-none">{children}</main>
+        <main
+          id="main"
+          tabIndex={-1}
+          className="flex flex-1 flex-col outline-none"
+        >
+          {children}
+        </main>
         <Footer />
       </body>
     </html>

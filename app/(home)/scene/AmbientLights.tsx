@@ -16,7 +16,11 @@ const DISTANCE = 100;
  * Each band light shines from the side its band is travelling from, as seen on
  * screen, and brightens as the band passes behind the figure.
  */
-export default function AmbientLights({ reducedMotion }: { reducedMotion: boolean }) {
+export default function AmbientLights({
+  reducedMotion,
+}: {
+  reducedMotion: boolean;
+}) {
   const lights = useRef<(THREE.DirectionalLight | null)[]>([]);
   const anchor = useRef({ x: 0, y: 0 });
   const right = useRef(new THREE.Vector3());
@@ -28,7 +32,8 @@ export default function AmbientLights({ reducedMotion }: { reducedMotion: boolea
   useEffect(() => {
     const measure = () => {
       const own = canvas.getBoundingClientRect();
-      const hero = canvas.closest("[data-ambient-root]")?.getBoundingClientRect() ?? own;
+      const hero =
+        canvas.closest("[data-ambient-root]")?.getBoundingClientRect() ?? own;
       anchor.current = {
         x: own.left + own.width / 2 - hero.left,
         y: own.top + own.height / 2 - hero.top,
@@ -57,7 +62,8 @@ export default function AmbientLights({ reducedMotion }: { reducedMotion: boolea
         .setLength(DISTANCE);
 
       const target =
-        bandStrength(band, anchor.current.x, anchor.current.y, t) * BAND_INTENSITY;
+        bandStrength(band, anchor.current.x, anchor.current.y, t) *
+        BAND_INTENSITY;
       light.intensity = reducedMotion
         ? target
         : THREE.MathUtils.damp(light.intensity, target, FOLLOW, delta);
