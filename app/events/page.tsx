@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
-import AmbientPage from "@/components/AmbientPage";
 import PageContainer from "@/components/PageContainer";
 import Reveal from "@/components/Reveal";
-import type { EventListing } from "./EventCard";
-import EventDirectory, { type EventDay } from "./EventDirectory";
+import EventDirectory from "./EventDirectory";
+import type { EventListing } from "./EventRow";
 import SectionHeading, { SECTION_BODY } from "@/components/SectionHeading";
 import { getEventSchedule, type ClubEvent } from "@/lib/events";
 
@@ -29,42 +28,24 @@ function dateRange(event: ClubEvent, thisYear: string) {
 }
 
 function toListing(event: ClubEvent, thisYear: string): EventListing {
+  const firstDay = (options: Intl.DateTimeFormatOptions) =>
+    day(event.date).toLocaleDateString("en-US", {
+      ...options,
+      timeZone: "UTC",
+    });
+
   return {
     id: event.id,
     title: event.title,
+    month: firstDay({ month: "short" }),
+    dayOfMonth: firstDay({ day: "numeric" }),
+    weekday: firstDay({ weekday: "long" }),
     dateRange: dateRange(event, thisYear),
     location: event.location,
     organizer: event.organizer,
     url: event.url,
-    image: event.image,
+    logo: event.logo,
   };
-}
-
-/** Events grouped by their first day, keeping the order they arrive in. */
-function byDay(events: ClubEvent[], thisYear: string): EventDay[] {
-  const days = new Map<string, EventDay>();
-  for (const event of events) {
-    const existing = days.get(event.date);
-    const listing = toListing(event, thisYear);
-    if (existing) {
-      existing.events.push(listing);
-      continue;
-    }
-    days.set(event.date, {
-      date: event.date,
-      monthDay: day(event.date).toLocaleDateString("en-US", {
-        month: "short",
-        day: "numeric",
-        timeZone: "UTC",
-      }),
-      weekday: day(event.date).toLocaleDateString("en-US", {
-        weekday: "long",
-        timeZone: "UTC",
-      }),
-      events: [listing],
-    });
-  }
-  return [...days.values()];
 }
 
 export default async function EventsPage() {
@@ -72,24 +53,22 @@ export default async function EventsPage() {
   const thisYear = today.slice(0, 4);
 
   return (
-    <AmbientPage className="flex flex-1 flex-col pt-16">
-      <PageContainer className="pt-stage pb-stage">
-        <Reveal y={10}>
-          <header data-ambient-quiet className="max-w-2xl">
-            <SectionHeading as="h1" title="events" />
-            <p className={`mt-3 ${SECTION_BODY}`}>
-              Workshops, reading groups, talks, and hackathons.
-            </p>
-          </header>
-        </Reveal>
+    <PageContainer className="pt-stage pb-stage">
+      <Reveal y={10}>
+        <header className="max-w-2xl">
+          <SectionHeading as="h1" title="events" />
+          <p className={`mt-3 ${SECTION_BODY}`}>
+            Workshops, reading groups, talks, and hackathons.
+          </p>
+        </header>
+      </Reveal>
 
-        <Reveal y={10} className="mt-8">
-          <EventDirectory
-            upcoming={byDay(upcoming, thisYear)}
-            past={byDay(past, thisYear)}
-          />
-        </Reveal>
-      </PageContainer>
-    </AmbientPage>
+      <Reveal y={10} className="mt-8">
+        <EventDirectory
+          upcoming={upcoming.map((event) => toListing(event, thisYear))}
+          past={past.map((event) => toListing(event, thisYear))}
+        />
+      </Reveal>
+    </PageContainer>
   );
 }

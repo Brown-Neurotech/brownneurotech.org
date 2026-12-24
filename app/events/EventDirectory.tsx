@@ -3,17 +3,7 @@
 import { useState } from "react";
 import { SIGNUP_URL } from "@/lib/signup-url";
 import { handleTabListKeys } from "@/lib/tabs";
-import EventCard, { type EventListing } from "./EventCard";
-
-/** The events on one date, with that date as the list shows it. */
-export type EventDay = {
-  date: string;
-  /** e.g. "Feb 19" */
-  monthDay: string;
-  /** e.g. "Friday" */
-  weekday: string;
-  events: EventListing[];
-};
+import EventRow, { type EventListing } from "./EventRow";
 
 const TABS = [
   { id: "upcoming", label: "Upcoming", empty: "No upcoming events right now." },
@@ -24,13 +14,13 @@ type TabId = (typeof TABS)[number]["id"];
 
 const LINK = `text-sm font-medium text-cobalt underline decoration-cobalt/40 underline-offset-4 transition-colors hover:decoration-cobalt`;
 
-/** Upcoming and past events under two tabs, as a list of dates with their events. */
+/** Upcoming and past events under two tabs, in the order they arrive. */
 export default function EventDirectory({
   upcoming,
   past,
-}: Record<TabId, EventDay[]>) {
+}: Record<TabId, EventListing[]>) {
   const [active, setActive] = useState<TabId>("upcoming");
-  const days = { upcoming, past }[active];
+  const events = { upcoming, past }[active];
   const tab = TABS.find((item) => item.id === active) ?? TABS[0];
 
   return (
@@ -73,26 +63,11 @@ export default function EventDirectory({
         aria-labelledby={`events-tab-${active}`}
         className="mt-6"
       >
-        {days.length > 0 ? (
-          <ol className="grid gap-6">
-            {days.map((day) => (
-              <li
-                key={day.date}
-                className="grid gap-x-6 gap-y-2 sm:grid-cols-[6rem_minmax(0,1fr)]"
-              >
-                <h2 className="sm:pt-4 lg:pt-5">
-                  <span className="block text-[17px] font-semibold text-ink">
-                    {day.monthDay}
-                  </span>
-                  <span className="block text-sm text-ink-soft">
-                    {day.weekday}
-                  </span>
-                </h2>
-                <div className="grid gap-4">
-                  {day.events.map((event) => (
-                    <EventCard key={event.id} event={event} />
-                  ))}
-                </div>
+        {events.length > 0 ? (
+          <ol className="grid grid-cols-1 gap-4">
+            {events.map((event) => (
+              <li key={event.id}>
+                <EventRow event={event} />
               </li>
             ))}
           </ol>

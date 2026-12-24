@@ -6,6 +6,7 @@ timezone: America/New_York
 time: "Fri 9:00 AM–9:00 PM · Sat 9:00 AM–4:30 PM"
 location: Boston, MA
 organizer: Precision Neuroscience
+logo: /images/organizations/precision.png
 description: >-
   A two-day, in-person hackathon for university students, hosted by Precision Neuroscience.
   Teams of up to four build with real brain data on a decoding track or a UI/UX and

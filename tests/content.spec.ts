@@ -16,9 +16,9 @@ test("team files are valid and their photos exist", () => {
   expect(missing(team.map((member) => member.photo))).toEqual([]);
 });
 
-test("events are valid and their images exist", () => {
+test("events are valid and their logos exist", () => {
   const events = loadEvents(new Date());
-  expect(missing(events.map((event) => event.image?.src))).toEqual([]);
+  expect(missing(events.map((event) => event.logo))).toEqual([]);
 });
 
 test("papers are valid", () => {

@@ -49,7 +49,8 @@ export type ClubEvent = {
   description?: string;
   /** Event details or registration page. */
   url?: string;
-  image?: { src: string; alt: string };
+  /** Organizer logo, as a path under public/. */
+  logo?: string;
   /** Highlighted where a page features one event; the events list itself is plain chronology. */
   featured: boolean;
   /** Reading group only, listed in YAML as paper ids from content/papers/. */
@@ -110,20 +111,6 @@ function readings(
   });
 }
 
-function image(
-  fields: Record<string, unknown>,
-  where: string,
-): ClubEvent["image"] {
-  if (fields.image === undefined) return undefined;
-  const value = record(fields.image, `${where} image`);
-  const src = text(value, "src", `${where} image`);
-  if (!src.startsWith("/"))
-    throw new ContentError(
-      `${where}: image "src" must be a path under /public`,
-    );
-  return { src, alt: text(value, "alt", `${where} image`) };
-}
-
 function toEvent(file: string, now: Date): ClubEvent {
   const at = `content/events/${file}`;
   const fields = record(readYaml(path.join(EVENTS_DIR, file)), at);
@@ -145,6 +132,9 @@ function toEvent(file: string, now: Date): ClubEvent {
   const timezone = optionalText(fields, "timezone", at) ?? DEFAULT_TIMEZONE;
   if (!isTimeZone(timezone))
     throw new ContentError(`${at}: "timezone" must be an IANA time zone`);
+  const logo = optionalText(fields, "logo", at);
+  if (logo && !logo.startsWith("/"))
+    throw new ContentError(`${at}: "logo" must be a path under /public`);
   if (fields.featured !== undefined && typeof fields.featured !== "boolean") {
     throw new ContentError(`${at}: "featured" must be true or false`);
   }
@@ -162,7 +152,7 @@ function toEvent(file: string, now: Date): ClubEvent {
     organizer: optionalText(fields, "organizer", at),
     description: optionalText(fields, "description", at),
     url: optionalText(fields, "url", at),
-    image: image(fields, at),
+    logo,
     featured: fields.featured === true,
     required: readings(fields, "required", at),
     optional: readings(fields, "optional", at),
