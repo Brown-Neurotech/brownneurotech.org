@@ -17,7 +17,7 @@ export default function ViewToggle({ view, onChange }: ViewToggleProps) {
     <div
       role="group"
       aria-label="Scene view"
-      className="pointer-events-auto flex gap-4 font-mono text-[11px] uppercase tracking-[0.14em]"
+      className="pointer-events-auto flex gap-4 font-mono text-[11px] tracking-[0.14em]"
     >
       {OPTIONS.map((option) => (
         <button

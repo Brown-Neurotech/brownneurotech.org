@@ -3,8 +3,9 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 import { createNoise } from "./noise";
 
 /**
- * Procedural, stylised low-poly brain in the same flat language as the electrode
- * array: flat-shaded facets plus ink lines. Nothing here is anatomical data.
+ * Procedural, stylised brain drawn like a scientific figure: a smooth surface
+ * with a neutral tone (darker in the folds) for the scene's lights to shade,
+ * plus ink lines in the sulci. Nothing here is anatomical data.
  *
  * Local axes: +X anterior, +Y up, ±Z lateral. The cerebrum is two units long.
  *
@@ -25,16 +26,13 @@ const FOLD_FREQUENCY = 3.7;
 const FOLD_HEIGHT = 0.05;
 const GROOVE_WIDTH = 0.3;
 /** Lift lines just off the surface so they never z-fight with the fill. */
-const LINE_LIFT = 0.004;
+const LINE_LIFT = 0.01;
 
-// Deliberately coarse: the brain is drawn low-poly, with every facet flat-shaded.
-const SEGMENTS_U = 38;
-const SEGMENTS_V = 48;
+const SEGMENTS_U = 72;
+const SEGMENTS_V = 96;
 
-const LIGHT = new THREE.Vector3(0.35, 0.85, 0.4).normalize();
-const TONE_LIT = new THREE.Color("#F6F9FD");
-const TONE_SHADE = new THREE.Color("#B3CDEC");
-const TONE_GROOVE = new THREE.Color("#8FB4E0");
+const TONE_SURFACE = new THREE.Color("#E9EDF2");
+const TONE_GROOVE = new THREE.Color("#B9C4D2");
 
 /** Implant site: dorsal surface of one hemisphere, just behind the midpoint. */
 const SITE = { side: 1, u: Math.acos(0.08) / Math.PI, v: 74 / 360 } as const;
@@ -110,16 +108,15 @@ function sample(surface: Surface, segmentsU: number, segmentsV: number): Grid {
 }
 
 /**
- * Flat-shaded mesh from a grid: every triangle gets its own vertices and a single
- * tone from its facing, so facets read as facets. `grooves` darkens the folds.
+ * Smooth mesh from a grid: each vertex's normal averages its neighbouring faces,
+ * so the surface shades as continuous rather than faceted. `grooves` darkens
+ * the folds.
  */
 function shadedMesh({ positions, segmentsU, segmentsV }: Grid, grooves?: Float32Array) {
   const center = new THREE.Box3()
     .setFromArray(positions as unknown as number[])
     .getCenter(new THREE.Vector3());
 
-  const vertices: number[] = [];
-  const colors: number[] = [];
   const a = new THREE.Vector3();
   const b = new THREE.Vector3();
   const c = new THREE.Vector3();
@@ -127,42 +124,58 @@ function shadedMesh({ positions, segmentsU, segmentsV }: Grid, grooves?: Float32
   const centroid = new THREE.Vector3();
   const tone = new THREE.Color();
 
-  const facet = (i: number, j: number, k: number) => {
-    a.fromArray(positions, i * 3);
-    b.fromArray(positions, j * 3);
-    c.fromArray(positions, k * 3);
-    normal.subVectors(b, a).cross(centroid.subVectors(c, a));
-    if (normal.lengthSq() < 1e-12) return; // collapsed triangle at a pole
-    normal.normalize();
-
-    // Wind every facet outwards, whichever way the surface was parameterised.
-    centroid.copy(a).add(b).add(c).divideScalar(3).sub(center);
-    const outward = normal.dot(centroid) >= 0;
-    if (!outward) normal.negate();
-
-    const lit = THREE.MathUtils.clamp(0.42 + 0.62 * normal.dot(LIGHT), 0, 1);
-    tone.copy(TONE_SHADE).lerp(TONE_LIT, lit);
-    if (grooves) tone.lerp(TONE_GROOVE, ((grooves[i] + grooves[j] + grooves[k]) / 3) * 0.7);
-
-    for (const p of outward ? [a, b, c] : [a, c, b]) {
-      vertices.push(p.x, p.y, p.z);
-      colors.push(tone.r, tone.g, tone.b);
-    }
-  };
-
+  const triangles: [number, number, number][] = [];
   for (let i = 0; i < segmentsU; i++) {
     for (let j = 0; j < segmentsV; j++) {
       const p00 = i * segmentsV + j;
       const p01 = i * segmentsV + ((j + 1) % segmentsV);
       const p10 = p00 + segmentsV;
       const p11 = p01 + segmentsV;
-      facet(p00, p10, p01);
-      facet(p01, p10, p11);
+      triangles.push([p00, p10, p01], [p01, p10, p11]);
+    }
+  }
+
+  // Wind every triangle outwards, whichever way the surface was parameterised,
+  // and sum its area-weighted normal onto its corners.
+  const normals = new Float32Array(positions.length);
+  const faces: [number, number, number][] = [];
+  for (const [i, j, k] of triangles) {
+    a.fromArray(positions, i * 3);
+    b.fromArray(positions, j * 3);
+    c.fromArray(positions, k * 3);
+    normal.subVectors(b, a).cross(centroid.subVectors(c, a));
+    if (normal.lengthSq() < 1e-12) continue; // collapsed triangle at a pole
+
+    centroid.copy(a).add(b).add(c).divideScalar(3).sub(center);
+    const outward = normal.dot(centroid) >= 0;
+    if (!outward) normal.negate();
+    faces.push(outward ? [i, j, k] : [i, k, j]);
+
+    for (const index of [i, j, k]) {
+      normals[index * 3] += normal.x;
+      normals[index * 3 + 1] += normal.y;
+      normals[index * 3 + 2] += normal.z;
+    }
+  }
+
+  const vertices: number[] = [];
+  const vertexNormals: number[] = [];
+  const colors: number[] = [];
+  for (const face of faces) {
+    for (const index of face) {
+      normal.fromArray(normals, index * 3).normalize();
+      tone.copy(TONE_SURFACE);
+      if (grooves) tone.lerp(TONE_GROOVE, grooves[index] * 0.6);
+
+      vertices.push(positions[index * 3], positions[index * 3 + 1], positions[index * 3 + 2]);
+      vertexNormals.push(normal.x, normal.y, normal.z);
+      colors.push(tone.r, tone.g, tone.b);
     }
   }
 
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute("position", new THREE.Float32BufferAttribute(vertices, 3));
+  geometry.setAttribute("normal", new THREE.Float32BufferAttribute(vertexNormals, 3));
   geometry.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
   return geometry;
 }

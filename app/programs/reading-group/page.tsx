@@ -5,13 +5,15 @@ import PageHeader from "@/components/ui/PageHeader";
 import { READING_GROUP } from "@/lib/content";
 import { getFoundationalReading } from "@/lib/papers";
 import { getEventSchedule, type ClubEvent } from "@/lib/events";
+import CasedText from "@/components/ui/CasedText";
 
 export const metadata: Metadata = {
   title: "Reading Group",
   description: READING_GROUP.intro,
 };
 
-const SECTION_HEADING = "text-[1.75rem] font-bold leading-tight tracking-[-0.025em] text-ink md:text-[2rem]";
+const SECTION_HEADING =
+  "text-[1.75rem] font-bold leading-tight tracking-[-0.025em] text-ink md:text-[2rem]";
 const READING_HEADING = "text-base font-semibold text-ink";
 
 function formatDate(date: string) {
@@ -25,13 +27,19 @@ function formatDate(date: string) {
 }
 
 function UpcomingDiscussion({ meeting }: { meeting: ClubEvent }) {
-  const details = [formatDate(meeting.date), meeting.time, meeting.location].filter(Boolean);
+  const details = [
+    formatDate(meeting.date),
+    meeting.time,
+    meeting.location,
+  ].filter(Boolean);
   return (
     <section aria-labelledby="upcoming-heading">
       <h2 id="upcoming-heading" className={SECTION_HEADING}>
         Upcoming Discussion
       </h2>
-      <h3 className="mt-6 text-subheading text-ink">{meeting.title}</h3>
+      <h3 className="mt-6 text-subheading text-ink">
+        <CasedText>{meeting.title}</CasedText>
+      </h3>
       <p className="mt-2 text-base text-ink-soft">{details.join(" · ")}</p>
       {meeting.url && (
         <a
@@ -70,10 +78,16 @@ function PastDiscussions({ meetings }: { meetings: ClubEvent[] }) {
       <ol className="mt-8 space-y-10">
         {meetings.map((meeting) => (
           <li key={meeting.id}>
-            <p className="text-caption text-ink-faint">{formatDate(meeting.date)}</p>
-            <h3 className="mt-1 text-subheading text-ink">{meeting.title}</h3>
+            <p className="text-caption text-ink-faint">
+              {formatDate(meeting.date)}
+            </p>
+            <h3 className="mt-1 text-subheading text-ink">
+              <CasedText>{meeting.title}</CasedText>
+            </h3>
             <div className="mt-3">
-              <CitationList papers={[...meeting.required, ...meeting.optional]} />
+              <CitationList
+                papers={[...meeting.required, ...meeting.optional]}
+              />
             </div>
           </li>
         ))}
@@ -102,11 +116,19 @@ export default async function ReadingGroupPage() {
             <h2 id="foundational-heading" className={SECTION_HEADING}>
               Foundational Reading List
             </h2>
-            <p className="mt-3 text-body text-ink-soft">{READING_GROUP.foundational}</p>
+            <p className="mt-3 text-body text-ink-soft">
+              {READING_GROUP.foundational}
+            </p>
             <div className="mt-10 space-y-10">
               {categories.map((category) => (
-                <section key={category.id} aria-labelledby={`category-${category.id}`}>
-                  <h3 id={`category-${category.id}`} className="text-subheading text-ink">
+                <section
+                  key={category.id}
+                  aria-labelledby={`category-${category.id}`}
+                >
+                  <h3
+                    id={`category-${category.id}`}
+                    className="text-subheading text-ink"
+                  >
                     {category.title}
                   </h3>
                   <div className="mt-4">

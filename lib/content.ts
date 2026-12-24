@@ -77,15 +77,13 @@ export const PROGRAMS: Program[] = [
 export type AccentSegments = (string | { accent: string })[];
 
 export const HOME_INTRO = {
-  heading: "About Us",
-  intro: [
-    "Brown Neurotech brings together students across disciplines to explore ",
-    { accent: "neurotechnology" },
-    " and ",
-    { accent: "brain-computer interfaces" },
-    ".",
-  ] satisfies AccentSegments,
-  body: "Through hands-on projects, workshops, research discussions, and speaker events, we create opportunities for students of all backgrounds and experience levels to engage with the field.",
+  heading: "What is Brown Neurotech?",
+  intro:
+    "We're a community of students interested in understanding the brain and building technologies that interact with it.",
+  eligibility: {
+    heading: "Who can join?",
+    body: "Students from every discipline and experience level are welcome. No prior experience is required.",
+  },
 };
 
 export const PROGRAMS_OVERVIEW = {
@@ -111,7 +109,8 @@ export const PROGRAMS_OVERVIEW = {
       id: "projects",
       title: "Project Teams",
       href: "/programs/projects",
-      summary: "Collaborate on semester-long software and hardware projects in neurotechnology.",
+      summary:
+        "Collaborate on semester-long software and hardware projects in neurotechnology.",
     },
   ],
 };
@@ -124,24 +123,31 @@ export const READING_GROUP = {
 };
 
 export const WHAT_WE_DO = {
-  heading: "What We Do",
+  heading: "What can you do with us?",
   items: [
     {
+      id: "workshops",
       title: "Workshops",
-      body: "Get hands-on experience recording and analyzing neural signals. No prior experience required.",
+      href: "/programs/workshops",
+      body: "Get hands-on experience recording and analyzing neural signals.",
     },
     {
+      id: "reading",
       title: "Reading Group",
+      href: "/programs/reading-group",
       body: "Explore foundational and emerging neurotechnology research through student-led discussions.",
     },
     {
+      id: "projects",
       title: "Project Teams",
+      href: "/programs/projects",
       body: "Collaborate on semester-long software and hardware projects in neurotechnology.",
     },
-  ],
+  ] satisfies { id: ProgramId; title: string; href: string; body: string }[],
 };
 
 export const ABOUT = {
+  heading: "about us",
   mission: [
     "Our mission is to make ",
     { accent: "neurotechnology" },
@@ -149,15 +155,55 @@ export const ABOUT = {
   ] satisfies AccentSegments,
   body: [
     "Brown Neurotech is a student-run organization at Brown University focused on neurotechnology and brain-computer interfaces. We bring together students across disciplines to explore the intersection of neuroscience, engineering, and computer science.",
-    "Through hands-on projects, workshops, and research discussions, members have opportunities to develop practical skills, explore emerging technologies, and connect with researchers and industry professionals.",
     "Brown has a longstanding history of research in brain-computer interfaces. We aim to engage the undergraduate community with this growing field and create opportunities for students to learn and collaborate.",
   ],
+  why: {
+    heading: "why neurotech?",
+    body: "Neurotechnology sits where neuroscience, engineering, and computer science meet: recording activity from the brain, making sense of it, and turning it into tools that help people communicate, move, and interact with the world. It's a young, fast-moving field, and every one of those disciplines has something to add.",
+  },
+  join: {
+    heading: "who can join?",
+    body: [
+      "Students from every discipline and experience level are welcome. No prior experience is required.",
+      "Whether you're interested in neuroscience, computer science, engineering, or simply curious about neurotechnology, we'd love to have you.",
+    ],
+  },
+  faq: {
+    heading: "frequently asked questions",
+    items: [
+      {
+        question: "Do I need prior experience?",
+        answer:
+          "No. Workshops start from zero and assume no background in neuroscience, programming, or electronics, and project teams are open to every member.",
+      },
+      {
+        question: "Can I join from any concentration?",
+        answer:
+          "Yes. We bring together students across disciplines, from neuroscience and engineering to computer science and beyond.",
+      },
+      {
+        question: "What kinds of projects can I work on?",
+        answer:
+          "Small teams spend a semester building a working neurotech project, in software and hardware, from signal acquisition through decoding: a decoder, a device, a demo.",
+      },
+      {
+        question: "Can I participate in individual activities?",
+        answer:
+          "Workshops, the reading group, project teams, and speaker events each run as their own program. Upcoming sessions are listed on the events page.",
+      },
+      {
+        question: "How do I get involved?",
+        answer:
+          "Fill out our interest form to receive updates about upcoming meetings, workshops, and project opportunities.",
+      },
+    ],
+  },
 };
 
 export type BciApplicationId = "speech" | "cursor" | "motor";
 
 export const BCI_DEMO = {
-  heading: "How BCIs Work",
+  heading: "How do BCIs work?",
   intro: [
     "Brain-computer interfaces translate ",
     { accent: "neural activity" },
@@ -166,7 +212,10 @@ export const BCI_DEMO = {
   caption: "Simulation",
   stages: [
     { title: "Record", body: "Capture electrical activity from the brain." },
-    { title: "Process", body: "Extract meaningful features from neural signals." },
+    {
+      title: "Process",
+      body: "Extract meaningful features from neural signals.",
+    },
     { title: "Decode", body: "Estimate the user's intended actions." },
   ],
   applications: [
@@ -212,6 +261,16 @@ export type TeamMember = {
 const CO_PRESIDENT_FOCUS =
   "Sets the club's direction, coordinates its activities and projects, and represents Brown Neurotech to faculty, researchers, and partners.";
 
+export const EVENTS_PAGE = {
+  heading: "events",
+  subtitle: "Workshops, reading groups, talks, and hackathons.",
+};
+
+export const TEAM_PAGE = {
+  heading: "meet the team",
+  subtitle: "the people behind Brown Neurotech.",
+};
+
 export const TEAM: TeamMember[] = [
   {
     name: "Heewon Seo",
@@ -227,30 +286,35 @@ export const TEAM: TeamMember[] = [
     classYear: "2028",
     focus: CO_PRESIDENT_FOCUS,
     founder: true,
-  }, 
+    photo: "/images/team/aida-abkenova.png",
+  },
   {
     name: "Youwei Zhen",
     role: "Technical Lead",
     classYear: "2028",
     focus:
       "Coordinates the hands-on software and hardware projects and supports members with technical development.",
+    photo: "/images/team/youwei-zhen.jpeg",
   },
   {
     name: "AJ Schulman",
     role: "Advisor",
     classYear: "2027",
     focus: "Gives technical guidance on projects, workshops, and activities.",
+    photo: "/images/team/aj-schulman.png",
   },
 ];
 
 export const JOIN = {
-  heading: "Join Brown Neurotech",
+  heading: "join Brown Neurotech",
   lead: "Open to students of all backgrounds and experience levels.",
+  formHeading: "interest form",
   body: [
     "Whether you're interested in neuroscience, computer science, engineering, or simply curious about neurotechnology, we welcome you to join us.",
     "Fill out our interest form to receive updates about upcoming meetings, workshops, and project opportunities.",
   ],
   action: "Interest Form",
-  connectHeading: "Stay Connected",
-  connectBody: "Follow us for announcements, upcoming events, and opportunities.",
+  connectHeading: "stay connected",
+  connectBody:
+    "Follow us for announcements, upcoming events, and opportunities.",
 };

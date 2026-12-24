@@ -7,7 +7,8 @@ import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import type * as THREE from "three";
 import FigureLabel from "@/components/ui/FigureLabel";
 import { useBootReady } from "@/lib/boot";
-import { EASE_IN_OUT, gsap, useGSAP } from "@/lib/gsap";
+import { gsap, useGSAP } from "@/lib/gsap";
+import AmbientLights from "./AmbientLights";
 import Brain from "./Brain";
 import { buildBrain } from "./brain/geometry";
 import { placeBrain } from "./brain/placement";
@@ -18,10 +19,11 @@ import { createStage, implantTurn, updateStage, type Stage } from "./stage";
 import ViewToggle, { type SceneView } from "./ViewToggle";
 
 /** Seconds the brain holds before the opening dive to the array. */
-const INTRO_HOLD = 1.1;
-const DIVE_DURATION = 2.6;
+const INTRO_HOLD = 1.6;
+const DIVE_DURATION = 3.6;
+const DIVE_EASE = "power2.inOut";
 /** Seconds the assembled array holds after the dive before it comes apart. */
-const EXPLODE_HOLD = 0.3;
+const EXPLODE_HOLD = 0.6;
 
 const CAPTIONS: Record<SceneView, { title: string; hint: string }> = {
   brain: { title: "Cortex, implant site marked", hint: "Drag to rotate" },
@@ -90,6 +92,8 @@ export default function ArrayScene({ onReady }: ArraySceneProps) {
   );
   const [selected, setSelected] = useState<number | null>(null);
   const [loaded, setLoaded] = useState(false);
+  const [onScreen, setOnScreen] = useState(true);
+  const container = useRef<HTMLDivElement>(null);
   const chosen = useRef(false);
   const marker = useRef<HTMLDivElement>(null);
   const layerLabels = useRef<HTMLDivElement>(null);
@@ -99,6 +103,14 @@ export default function ArrayScene({ onReady }: ArraySceneProps) {
   const placement = useMemo(() => placeBrain(brain), [brain]);
 
   const zoomedIn = view !== "brain";
+
+  useEffect(() => {
+    const element = container.current;
+    if (!element) return;
+    const observer = new IntersectionObserver(([entry]) => setOnScreen(entry.isIntersecting));
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
 
   // Opening sequence: hold on the brain, dive to the implant, then explode it.
   // Any choice the visitor makes with the toggle cancels the rest.
@@ -128,7 +140,7 @@ export default function ArrayScene({ onReady }: ArraySceneProps) {
         duration:
           DIVE_DURATION *
           Math.max(0.35, Math.abs(target - stage.current.progress)),
-        ease: EASE_IN_OUT,
+        ease: DIVE_EASE,
         overwrite: true,
       });
     },
@@ -142,63 +154,67 @@ export default function ArrayScene({ onReady }: ArraySceneProps) {
   }
 
   return (
-    <div className="relative h-full w-full">
-      <Canvas
-        orthographic
-        flat
-        // An orthographic camera can see behind itself: the brain is far larger
-        // than the camera's distance from the array, so the near plane is negative.
-        camera={{ position: [8, 10.5, 10], zoom: 80, near: -600, far: 600 }}
-        dpr={[1, 2]}
-        gl={{ alpha: true, antialias: true }}
-        onPointerMissed={() => setSelected(null)}
-      >
-        <Suspense fallback={null}>
-          <World stage={stage} brainCenter={placement.center}>
-            <Brain model={brain} placement={placement} stage={stage} />
-            <Implant stage={stage}>
-              <Center>
-                <ElectrodeArray
-                  exploded={view === "exploded"}
-                  selected={selected}
-                  onSelect={setSelected}
-                  reducedMotion={reducedMotion}
-                  stage={stage}
-                  labels={layerLabels}
-                  onReady={() => {
-                    setLoaded(true);
-                    onReady?.();
-                  }}
-                />
-              </Center>
-            </Implant>
-            <SiteTracker stage={stage} marker={marker} />
-          </World>
-        </Suspense>
+    <figure ref={container} className="relative flex h-full w-full flex-col">
+      <div className="relative min-h-0 flex-1">
+        <Canvas
+          orthographic
+          flat
+          frameloop={onScreen ? "always" : "never"}
+          // An orthographic camera can see behind itself: the brain is far larger
+          // than the camera's distance from the array, so the near plane is negative.
+          camera={{ position: [8, 10.5, 10], zoom: 80, near: -600, far: 600 }}
+          dpr={[1, 1.75]}
+          gl={{ alpha: true, antialias: true }}
+          onPointerMissed={() => setSelected(null)}
+        >
+          <AmbientLights reducedMotion={reducedMotion} />
+          <Suspense fallback={null}>
+            <World stage={stage} brainCenter={placement.center}>
+              <Brain model={brain} placement={placement} stage={stage} />
+              <Implant stage={stage}>
+                <Center>
+                  <ElectrodeArray
+                    exploded={view === "exploded"}
+                    selected={selected}
+                    onSelect={setSelected}
+                    reducedMotion={reducedMotion}
+                    stage={stage}
+                    labels={layerLabels}
+                    onReady={() => {
+                      setLoaded(true);
+                      onReady?.();
+                    }}
+                  />
+                </Center>
+              </Implant>
+              <SiteTracker stage={stage} marker={marker} />
+            </World>
+          </Suspense>
 
-        <OrbitControls
-          makeDefault
-          enableZoom={false}
-          enablePan={false}
-          enableDamping={!reducedMotion}
-          dampingFactor={0.08}
-          rotateSpeed={0.6}
-          minPolarAngle={0.35}
-          maxPolarAngle={1.4}
-        />
-        <AllowVerticalScroll />
-      </Canvas>
+          <OrbitControls
+            makeDefault
+            enableZoom={false}
+            enablePan={false}
+            enableDamping={!reducedMotion}
+            dampingFactor={0.06}
+            rotateSpeed={0.45}
+            minPolarAngle={0.35}
+            maxPolarAngle={1.4}
+          />
+          <AllowVerticalScroll />
+        </Canvas>
 
-      <LayerLabels ref={layerLabels} />
-      <SiteMarker ref={marker} visible={loaded && view === "brain"} />
+        <LayerLabels ref={layerLabels} />
+        <SiteMarker ref={marker} visible={loaded && view === "brain"} />
+      </div>
 
-      <div className="pointer-events-none absolute inset-x-0 top-0 flex flex-wrap items-start justify-between gap-x-6 gap-y-2 px-gutter pt-5 lg:pl-0">
-        <FigureLabel>
+      <figcaption className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 px-gutter pt-3 pb-6 lg:pl-0">
+        <ViewToggle view={view} onChange={choose} />
+        <FigureLabel as="span">
           Fig. 01 · {CAPTIONS[view].title}
           <span className="hidden sm:inline"> · {CAPTIONS[view].hint}</span>
         </FigureLabel>
-        <ViewToggle view={view} onChange={choose} />
-      </div>
-    </div>
+      </figcaption>
+    </figure>
   );
 }

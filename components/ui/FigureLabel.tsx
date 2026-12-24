@@ -12,7 +12,7 @@ export default function FigureLabel({
 }: FigureLabelProps) {
   return (
     <Component
-      className={`font-mono text-[11px] uppercase leading-relaxed tracking-[0.14em] ${className}`}
+      className={`font-mono text-[11px] leading-relaxed tracking-[0.14em] ${className}`}
     >
       {children}
     </Component>

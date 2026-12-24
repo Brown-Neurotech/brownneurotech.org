@@ -1,5 +1,4 @@
 import type { NavItem } from "@/components/layout/navbar/types";
-import { PROGRAMS_OVERVIEW } from "./content";
 
 export type ExternalLink = { label: string; href: string };
 
@@ -11,7 +10,6 @@ export const SITE = {
   name: "Brown Neurotech",
   /** Public address. Link previews resolve their image URLs against it. */
   url: "https://brownneurotech.netlify.app",
-  tagline: "A student-run neurotechnology organization at Brown University.",
   description:
     "Brown Neurotech is a student-run organization exploring neurotechnology and brain-computer interfaces through hands-on projects, workshops, and conversations with the people building the field.",
   /** Interest form. If emptied, the join page hides its button. */
@@ -37,56 +35,13 @@ export const CONNECT: ExternalLink[] = [
   { label: "GitHub", href: SITE.repoUrl },
 ];
 
-/** Top navigation. Items with a `dropdown` open a mega menu; the rest are plain links. */
+/** Top navigation, in display order. */
 export const NAV_ITEMS: NavItem[] = [
-  {
-    label: "About",
-    href: "/about",
-    dropdown: {
-      title: "About",
-      description: "Who we are, what we aim to do, and the people behind it.",
-      links: [
-        { label: "Our mission", href: "/about#mission" },
-        { label: "Our team", href: "/team" },
-      ],
-    },
-  },
-  {
-    label: "Programs",
-    href: "/programs",
-    dropdown: {
-      title: "Programs",
-      description: "Hands-on workshops, research discussions, and collaborative projects.",
-      links: [
-        { label: "Overview", href: "/programs" },
-        ...PROGRAMS_OVERVIEW.programs.map((program) => ({
-          label: program.title,
-          href: program.href,
-        })),
-      ],
-    },
-  },
-  {
-    label: "Events",
-    href: "/events",
-    dropdown: {
-      title: "Events",
-      description: "Reading group meetings, workshops, and talks throughout the semester.",
-      links: [
-        { label: "All Events", href: "/events" },
-        { label: "Speaker Series", href: "/events/speaker-series" },
-      ],
-    },
-  },
-  { label: "Join", href: "/join" },
-];
-
-export const FOOTER_LINKS: ExternalLink[] = [
-  { label: "Home", href: "/" },
-  { label: "About", href: "/about" },
-  { label: "Programs", href: "/programs" },
-  { label: "Team", href: "/team" },
-  { label: "Join", href: "/join" },
+  { label: "about", href: "/about" },
+  { label: "team", href: "/team" },
+  { label: "projects", href: "/programs/projects" },
+  { label: "events", href: "/events" },
+  { label: "join", href: "/join" },
 ];
 
 /** People credited in the footer for building the site. */

@@ -18,7 +18,7 @@ export default function LayerLabels({ ref }: { ref: React.Ref<HTMLDivElement> })
           <span className="font-mono text-[10px] text-ink-faint">
             {String(LAYERS.length - index).padStart(2, "0")}
           </span>
-          <span className="font-mono text-[11px] whitespace-nowrap text-cobalt uppercase tracking-[0.12em]">
+          <span className="font-mono text-[11px] whitespace-nowrap text-cobalt tracking-[0.12em]">
             {layer.label}
           </span>
         </div>

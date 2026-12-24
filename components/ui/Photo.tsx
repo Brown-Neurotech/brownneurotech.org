@@ -1,4 +1,5 @@
 import Image from "next/image";
+import CasedText from "@/components/ui/CasedText";
 import { PHOTOS, type PhotoId } from "@/lib/photos";
 
 type PhotoProps = {
@@ -14,7 +15,8 @@ type PhotoProps = {
   className?: string;
 };
 
-const LINK = "underline decoration-rule underline-offset-2 hover:text-cobalt hover:decoration-cobalt";
+const LINK =
+  "underline decoration-rule underline-offset-2 hover:text-cobalt hover:decoration-cobalt";
 
 /** Framed photograph with its caption and the attribution its licence requires. */
 export default function Photo({
@@ -29,7 +31,9 @@ export default function Photo({
 
   return (
     <figure className={className}>
-      <div className={`relative overflow-hidden border border-rule bg-mist ${aspect}`}>
+      <div
+        className={`relative overflow-hidden rounded-xl border border-ink/[0.08] bg-mist ${aspect}`}
+      >
         <Image
           src={photo.src}
           alt={photo.alt}
@@ -42,19 +46,29 @@ export default function Photo({
       <figcaption className="mt-3 flex flex-wrap justify-between gap-x-6 gap-y-1">
         <span className="text-sm text-ink-soft">
           {label && (
-            <span className="mr-2 font-mono text-[11px] uppercase tracking-[0.14em] text-cobalt">
+            <span className="mr-2 font-mono text-[11px] tracking-[0.14em] text-cobalt">
               {label}
             </span>
           )}
-          {photo.caption}
+          <CasedText>{photo.caption}</CasedText>
         </span>
-        <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-faint">
+        <span className="font-mono text-[10px] tracking-[0.1em] text-ink-faint">
           Photo:{" "}
-          <a href={photo.sourceUrl} target="_blank" rel="noreferrer" className={LINK}>
+          <a
+            href={photo.sourceUrl}
+            target="_blank"
+            rel="noreferrer"
+            className={`normal-case ${LINK}`}
+          >
             {photo.author}
           </a>
           ,{" "}
-          <a href={photo.licenseUrl} target="_blank" rel="noreferrer license" className={LINK}>
+          <a
+            href={photo.licenseUrl}
+            target="_blank"
+            rel="noreferrer license"
+            className={`normal-case ${LINK}`}
+          >
             {photo.license}
           </a>
         </span>

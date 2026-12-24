@@ -15,7 +15,8 @@ const BASE =
 
 const VARIANTS: Record<Variant, string> = {
   solid: "h-12 bg-cobalt px-6 text-white hover:bg-ink",
-  outline: "h-12 border border-ink/25 px-6 text-ink hover:border-cobalt hover:text-cobalt",
+  outline:
+    "h-12 border border-ink/25 px-6 text-ink hover:border-cobalt hover:text-cobalt",
   inverse:
     "h-12 bg-white px-6 text-navy hover:bg-[#C7DFF7] focus-visible:outline-white",
   text: "border-b border-cobalt/40 pb-1 text-cobalt hover:border-cobalt",

@@ -24,9 +24,10 @@ export const HEATMAP_STOPS = [
   "#DCE45B",
 ];
 
+/** Marks a decoded result in every output: the newest word, an acquired target, a reach goal. */
 export const SPEECH_HIGHLIGHT = "#278B79";
 
-/** Section background; figures that need an opaque backing match it. */
+/** Background of the figure boxes; figures that need an opaque backing match it. */
 export const SURFACE = "#F7F9FC";
 
 /** 256-entry RGB lookup table interpolated through `HEATMAP_STOPS`. */

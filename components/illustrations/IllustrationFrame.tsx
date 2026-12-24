@@ -1,37 +1,29 @@
 import type { ReactNode } from "react";
+import type { Tone } from "./tones";
 
 type IllustrationFrameProps = {
-  id: string;
-  ink: string;
+  tone: Tone;
+  /** Sizes the drawing; the 280×160 artwork is centred inside it. */
   className?: string;
   children: ReactNode;
 };
 
-/** Shared 280×160 canvas with the engineering grid; `id` must be unique per page. */
+/** A line drawing in one tone. Drawn small, thicken its lines with `[&>g]:[stroke-width:…]`. */
 export default function IllustrationFrame({
-  id,
-  ink,
+  tone,
   className = "",
   children,
 }: IllustrationFrameProps) {
-  const gridId = `${id}-grid`;
-
   return (
     <svg
       viewBox="0 0 280 160"
       fill="none"
       aria-hidden
-      className={`block h-auto w-full ${className}`}
+      className={`block ${className}`}
     >
-      <defs>
-        <pattern id={gridId} width="16" height="16" patternUnits="userSpaceOnUse">
-          <path d="M16 0H0V16" stroke={ink} strokeOpacity=".13" strokeWidth=".5" />
-        </pattern>
-      </defs>
-      <rect width="280" height="160" fill={`url(#${gridId})`} />
       <g
-        stroke={ink}
-        strokeWidth="1.15"
+        stroke={tone.ink}
+        strokeWidth="1.25"
         strokeLinejoin="round"
         strokeLinecap="round"
       >

@@ -7,8 +7,8 @@ import type { BrainModel } from "./brain/geometry";
 import type { BrainPlacement } from "./brain/placement";
 import { brainOpacity, type Stage } from "./stage";
 
-const INK = "#346DAE";
-const INK_OPACITY = 0.8;
+const INK = "#5A86BE";
+const INK_OPACITY = 0.45;
 
 type BrainProps = {
   model: BrainModel;
@@ -18,10 +18,13 @@ type BrainProps = {
 
 const ignoreRaycast = () => {};
 
-/** The procedural brain. Fades with the stage so only the array remains up close. */
+/**
+ * The procedural brain, a matte surface lit by <AmbientLights>. Fades with the
+ * stage so only the array remains up close.
+ */
 export default function Brain({ model, placement, stage }: BrainProps) {
   const group = useRef<THREE.Group>(null);
-  const fill = useRef<THREE.MeshBasicMaterial>(null);
+  const fill = useRef<THREE.MeshLambertMaterial>(null);
   const ink = useRef<THREE.LineBasicMaterial>(null);
 
   useEffect(() => model.dispose, [model]);
@@ -41,11 +44,10 @@ export default function Brain({ model, placement, stage }: BrainProps) {
       scale={placement.scale}
     >
       <mesh geometry={model.fill} raycast={ignoreRaycast} renderOrder={1}>
-        <meshBasicMaterial
+        <meshLambertMaterial
           ref={fill}
           vertexColors
           transparent
-          toneMapped={false}
           polygonOffset
           polygonOffsetFactor={1}
           polygonOffsetUnits={1}

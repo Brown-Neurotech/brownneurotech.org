@@ -3,6 +3,7 @@ import Link from "next/link";
 import PageContainer from "@/components/layout/PageContainer";
 import PageHeader from "@/components/ui/PageHeader";
 import { PROGRAMS_OVERVIEW } from "@/lib/content";
+import CasedText from "@/components/ui/CasedText";
 
 export const metadata: Metadata = {
   title: "Programs",
@@ -15,7 +16,9 @@ export default function ProgramsPage() {
     <>
       <PageHeader id="programs" title="Programs" />
       <PageContainer className="pt-14 pb-20 md:pt-16 md:pb-24 lg:pt-20 lg:pb-28">
-        <p className="max-w-3xl text-lead text-ink">{PROGRAMS_OVERVIEW.intro}</p>
+        <p className="max-w-3xl text-lead text-ink">
+          {PROGRAMS_OVERVIEW.intro}
+        </p>
         <ol className="mt-12 border-t border-rule md:mt-14">
           {PROGRAMS_OVERVIEW.programs.map((program, index) => (
             <li
@@ -34,7 +37,9 @@ export default function ProgramsPage() {
                   {program.title}
                 </Link>
               </h2>
-              <p className="max-w-2xl text-body text-ink-soft">{program.summary}</p>
+              <p className="max-w-2xl text-body text-ink-soft">
+                <CasedText>{program.summary}</CasedText>
+              </p>
             </li>
           ))}
         </ol>

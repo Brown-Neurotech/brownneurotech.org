@@ -17,7 +17,7 @@ function locator(paper: Paper) {
 function Citation({ paper }: { paper: Paper }) {
   const endsWithMark = /[.?!]$/.test(paper.title);
   return (
-    <li>
+    <li className="normal-case">
       {authorList(paper.authors)} ({paper.year}).{" "}
       <a
         href={paper.openAccessUrl ?? paper.url}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { DATA_COLORS, SPEECH_HIGHLIGHT } from "./palette";
 import { LOOP_SECONDS } from "./simulation";
 import { minimumJerk, smoothstep, type Clock } from "./timeline";
 
@@ -52,7 +53,8 @@ function Link({ length }: { length: number }) {
       height={LINK_WIDTH}
       rx={LINK_WIDTH / 2}
       strokeWidth={1.5}
-      className="fill-paper stroke-cobalt"
+      stroke={DATA_COLORS.blue}
+      className="fill-white"
     />
   );
 }
@@ -63,9 +65,10 @@ function Joint() {
       <circle
         r={JOINT_RADIUS}
         strokeWidth={1.5}
-        className="fill-paper stroke-cobalt"
+        stroke={DATA_COLORS.blue}
+        className="fill-white"
       />
-      <circle r={3} className="fill-cobalt" />
+      <circle r={3} fill={DATA_COLORS.blue} />
     </>
   );
 }
@@ -138,12 +141,13 @@ export default function ArmOutput({ clock }: { clock: Clock }) {
         strokeWidth={1.5}
         strokeOpacity={0}
         fill="none"
-        className="stroke-cobalt"
+        stroke={SPEECH_HIGHLIGHT}
       />
       <path
         d={`M${BASE.x - 30} ${BASE.y + 30} L${BASE.x - 18} ${BASE.y + 6} H${BASE.x + 18} L${BASE.x + 30} ${BASE.y + 30} Z`}
         strokeWidth={1.5}
-        className="fill-paper stroke-cobalt"
+        stroke={DATA_COLORS.blue}
+        className="fill-white"
       />
       <g transform={`translate(${BASE.x} ${BASE.y})`}>
         <g ref={shoulderRef}>
@@ -155,7 +159,7 @@ export default function ArmOutput({ clock }: { clock: Clock }) {
                 d="M0 -10 V10 M0 -10 L16 -12 M0 10 L16 12"
                 strokeWidth={1.5}
                 fill="none"
-                className="stroke-cobalt"
+                stroke={DATA_COLORS.blue}
               />
             </g>
             <Joint />

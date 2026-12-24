@@ -1,68 +1,80 @@
+import Image from "next/image";
 import Link from "next/link";
-import ButtonLink from "@/components/ui/ButtonLink";
-import { PROGRAMS_OVERVIEW } from "@/lib/content";
-import { CONNECT, CRAFTED_BY, FOOTER_LINKS, SITE } from "@/lib/site";
+import {
+  DiscordIcon,
+  GitHubIcon,
+  InstagramIcon,
+  LinkedInIcon,
+  MailIcon,
+} from "@/components/ui/icons";
+import { CONNECT, CRAFTED_BY, SITE } from "@/lib/site";
 import PageContainer from "./PageContainer";
+import NeuralBackground from "@/components/ui/NeuralBackground";
 import CopyrightYears from "./footer/CopyrightYears";
-import ElectrodeField from "./footer/ElectrodeField";
-import FooterColumn from "./footer/FooterColumn";
+import CasedText from "@/components/ui/CasedText";
 
-const PROGRAM_LINKS = PROGRAMS_OVERVIEW.programs.map((program) => ({
-  label: program.title,
-  href: program.href,
-}));
+const ICONS: Record<string, typeof MailIcon> = {
+  Email: MailIcon,
+  Instagram: InstagramIcon,
+  LinkedIn: LinkedInIcon,
+  Discord: DiscordIcon,
+  GitHub: GitHubIcon,
+};
 
-const META = "font-mono text-[11px] uppercase tracking-[0.14em] text-[#7F97B0]";
+const FOCUS =
+  "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white";
 
 export default function Footer() {
+  const channels = CONNECT.filter((link) => link.href && ICONS[link.label]);
+
   return (
     <footer className="relative isolate overflow-hidden bg-navy">
-      <ElectrodeField />
-
-      <PageContainer className="relative pt-16 lg:pt-20">
-        <div className="grid gap-x-12 gap-y-14 lg:grid-cols-12">
-          <div data-quiet className="w-fit lg:col-span-5">
-            <p className="max-w-sm text-2xl leading-snug tracking-[-0.03em] text-white md:text-[28px]">
-              {SITE.tagline}
-            </p>
-            <ButtonLink href="/join" variant="inverse" className="mt-8">
-              Join the interest list
-            </ButtonLink>
-          </div>
-
-          <div className="grid grid-cols-2 gap-x-10 gap-y-12 sm:grid-cols-3 lg:col-span-7 lg:justify-items-end">
-            <FooterColumn title="Explore" links={FOOTER_LINKS} />
-            <FooterColumn title="Programs" links={PROGRAM_LINKS} />
-            <FooterColumn title="Connect" links={CONNECT} />
-          </div>
-        </div>
-
-        {/* Oversized wordmark: decorative, so the dot field shows through it. */}
-        <Link
-          href="/"
-          aria-label={`${SITE.name} home`}
-          className="mt-16 block focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#739CC7] lg:mt-24"
-        >
-          <span
-            aria-hidden
-            className="block text-[min(12.1vw,193px)] leading-[0.8] font-medium tracking-[-0.065em] whitespace-nowrap text-white/90 select-none"
-          >
-            {SITE.name}
-          </span>
+      <NeuralBackground variant="footer" />
+      <PageContainer className="relative flex flex-col items-center gap-4 pt-16 pb-8 text-center">
+        <Link href="/" aria-label={`${SITE.name} home`} className={FOCUS}>
+          <Image src="/logo-white.svg" alt="" width={142} height={40} />
         </Link>
 
-        <div className="mt-8 border-t border-white/15 py-6 lg:mt-10">
-          <div className={`flex flex-wrap justify-between gap-x-8 gap-y-2 ${META}`}>
-            <p data-quiet>
-              © <CopyrightYears since={SITE.foundedYear} /> {SITE.name}
-            </p>
-            <p data-quiet>
-              <span aria-hidden>♥</span> Crafted by {CRAFTED_BY.join(", ")}
-            </p>
-          </div>
-          <p data-quiet className="mt-4 max-w-2xl text-[13px] leading-relaxed text-[#7F97B0]">
-            A student organization at Brown University. Views expressed here are our own
-            and do not represent the University. Photographs are credited where shown.
+        {channels.length > 0 && (
+          <ul className="flex flex-wrap justify-center gap-2">
+            {channels.map((link) => {
+              const Glyph = ICONS[link.label];
+              const external = !link.href.startsWith("mailto:");
+              return (
+                <li key={link.label}>
+                  <a
+                    href={link.href}
+                    aria-label={link.label}
+                    {...(external && { target: "_blank", rel: "noreferrer" })}
+                    className={`flex size-10 items-center justify-center rounded-md text-white/70 transition-colors duration-200 hover:bg-white/10 hover:text-white motion-reduce:transition-none ${FOCUS}`}
+                  >
+                    <Glyph size={20} />
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+
+        <div className="mt-2 space-y-1.5">
+          <p className="flex flex-wrap justify-center gap-x-2 text-caption text-white/80">
+            <span>
+              © <CopyrightYears since={SITE.foundedYear} />{" "}
+              <span className="normal-case">{SITE.name}</span>
+            </span>
+            <span aria-hidden>·</span>
+            <span>
+              Crafted by{" "}
+              <span className="normal-case">{CRAFTED_BY.join(", ")}</span> with
+              ❤️
+            </span>
+          </p>
+          <p className="mx-auto max-w-xl text-[13px] leading-relaxed text-white/60">
+            <CasedText>
+              {
+                "A student organization at Brown University. Views expressed here are our own and do not represent the University. Photographs are credited where shown."
+              }
+            </CasedText>
           </p>
         </div>
       </PageContainer>

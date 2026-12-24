@@ -130,12 +130,12 @@ export default function SpeechOutput({
   }, [clock, sentences, sentenceIndex]);
 
   return (
-    <div className="flex h-full flex-col items-center justify-center gap-7 px-6 text-center">
+    <div className="flex h-full w-full flex-col items-center justify-center gap-5 px-2 text-center">
       <div className="relative">
         <p
           ref={sentenceRef}
           aria-label={sentence}
-          className="text-section font-medium tracking-[-0.01em] text-ink"
+          className="text-[26px] leading-[1.2] font-medium tracking-[-0.015em] text-ink md:text-[28px]"
         >
           {words.map((word, index) => (
             <span key={index} aria-hidden>
@@ -159,7 +159,7 @@ export default function SpeechOutput({
         ref={waveRef}
         aria-hidden
         viewBox={`0 0 ${wave.width} ${WAVE_HEIGHT}`}
-        className="h-9 w-full max-w-sm md:h-11"
+        className="h-9 w-full max-w-sm md:h-10"
         preserveAspectRatio="none"
       >
         {wave.segments.map((word, index) => (

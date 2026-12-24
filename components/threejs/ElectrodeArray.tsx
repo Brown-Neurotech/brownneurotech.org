@@ -8,7 +8,8 @@ import {
   mergeGeometries,
   mergeVertices,
 } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { emitGridPulse } from "@/components/ui/BackgroundRippleEffect";
+import { emitGridPulse } from "@/components/ui/NeuralBackground";
+import { gsap, useGSAP } from "@/lib/gsap";
 import { INTERACTIVE_FROM, type Stage } from "./stage";
 
 const MODEL_URL = "/models/microelectrode-array.glb";
@@ -28,10 +29,10 @@ const COLORS = {
 // Shanks and collars are 12-sided, so thresholds below 30° outline every facet.
 export const LAYERS = [
   { name: "WireBundle", label: "Wire bundle", offset: -2.75, edgeThreshold: 0, outlineOpacity: 0, silhouette: false },
-  { name: "BondPads", label: "Bond pads", offset: -1.75, edgeThreshold: 15, outlineOpacity: 0.6, silhouette: false },
-  { name: "Substrate", label: "Substrate", offset: -0.6, edgeThreshold: 30, outlineOpacity: 0.9, silhouette: false },
-  { name: "Insulation", label: "Insulation", offset: 0.3, edgeThreshold: 35, outlineOpacity: 0.9, silhouette: false },
-  { name: "ElectrodeShanks", label: "Electrode shanks", offset: 1.6, edgeThreshold: 35, outlineOpacity: 0.9, silhouette: true },
+  { name: "BondPads", label: "Bond pads", offset: -1.75, edgeThreshold: 15, outlineOpacity: 0.4, silhouette: false },
+  { name: "Substrate", label: "Substrate", offset: -0.6, edgeThreshold: 30, outlineOpacity: 0.6, silhouette: false },
+  { name: "Insulation", label: "Insulation", offset: 0.3, edgeThreshold: 35, outlineOpacity: 0.5, silhouette: false },
+  { name: "ElectrodeShanks", label: "Electrode shanks", offset: 1.6, edgeThreshold: 35, outlineOpacity: 0.45, silhouette: true },
   { name: "RecordingTips", label: "Recording tips", offset: 2.75, edgeThreshold: 0, outlineOpacity: 0, silhouette: false },
 ] as const;
 
@@ -43,7 +44,9 @@ const LABEL_ROOM = 190;
 const SILHOUETTE_WIDTH = 0.012;
 const GRID_SIZE = 10;
 const ELECTRODE_COUNT = GRID_SIZE * GRID_SIZE;
-const FILL = 0.92;
+/** Share of the canvas's shorter side the fully exploded array may span. */
+const FILL = 1.05;
+const EXPLODE_DURATION = 1.8;
 const PULSE_INTERVAL = 120; // ms between background waves
 
 const SHANK_COLOR = new THREE.Color(COLORS.shank);
@@ -263,9 +266,8 @@ export default function ElectrodeArray({
   const motion = useRef({
     hovered: null as number | null,
     lastPulse: 0,
-    explode: 0,
-    fitted: false,
-    fit: 1,
+    explode: exploded ? 1 : 0,
+    radius: 0,
     spread: new Float32Array(LAYERS.length),
     edge: new Float32Array(LAYERS.length * 3),
     highlight: new Float32Array(ELECTRODE_COUNT),
@@ -284,6 +286,23 @@ export default function ElectrodeArray({
 
   const interactive = () => stage.current.progress >= INTERACTIVE_FROM;
 
+  useGSAP(
+    () => {
+      const target = exploded ? 1 : 0;
+      if (reducedMotion) {
+        motion.current.explode = target;
+        return;
+      }
+      gsap.to(motion.current, {
+        explode: target,
+        duration: EXPLODE_DURATION,
+        ease: "sine.inOut",
+        overwrite: true,
+      });
+    },
+    { dependencies: [exploded, reducedMotion] },
+  );
+
   useFrame(({ camera, size, clock, gl }, delta) => {
     const { model, electrodes, layers } = array;
     const m = motion.current;
@@ -294,7 +313,6 @@ export default function ElectrodeArray({
     if (!interactive()) m.hovered = null;
     gl.domElement.style.cursor = m.hovered === null ? "grab" : "pointer";
 
-    m.explode = ease(m.explode, exploded ? 1 : 0, 4);
     layers.forEach((layer, index) => {
       m.spread[index] = layerSpread(m.explode, index, layers.length);
       layer.group.position.setY(layer.baseY + layer.offset * m.spread[index]);
@@ -330,12 +348,25 @@ export default function ElectrodeArray({
       anchor.position.copy(anchor.parent.worldToLocal(m.point));
     }
 
-    // Fit the orthographic zoom so every layer stays in frame at the current angle
     model.updateMatrixWorld(true);
     camera.updateMatrixWorld();
-    let halfWidth = 0;
-    let halfHeight = 0;
 
+    // Fit to a sphere around the fully exploded array: it holds every layer at
+    // any angle, so the scale never shifts between views or while rotating.
+    if (m.radius === 0) {
+      for (const layer of layers) {
+        for (const corner of layer.corners) {
+          m.point
+            .copy(corner)
+            .setY(corner.y + layer.offset)
+            .applyMatrix4(model.matrixWorld)
+            .sub(stage.current.shift);
+          m.radius = Math.max(m.radius, m.point.length());
+        }
+      }
+    }
+
+    // Each layer's right edge and vertical extent on screen, for its label.
     layers.forEach((layer, index) => {
       // Per layer, in camera space: right-most x, and the lowest and highest y.
       let right = -Infinity;
@@ -350,8 +381,6 @@ export default function ElectrodeArray({
           // The stage pans the whole scene; fit the array as if it were centred.
           .sub(stage.current.shift)
           .applyMatrix4(camera.matrixWorldInverse);
-        halfWidth = Math.max(halfWidth, Math.abs(m.point.x));
-        halfHeight = Math.max(halfHeight, Math.abs(m.point.y));
         right = Math.max(right, m.point.x);
         low = Math.min(low, m.point.y);
         high = Math.max(high, m.point.y);
@@ -361,16 +390,8 @@ export default function ElectrodeArray({
     });
 
     const ortho = camera as THREE.OrthographicCamera;
-    const fitZoom =
-      Math.min(size.width / (2 * halfWidth), size.height / (2 * halfHeight)) * FILL;
-
-    if (!m.fitted || reducedMotion) {
-      m.fit = fitZoom;
-      m.fitted = true;
-    } else {
-      m.fit = THREE.MathUtils.damp(m.fit, fitZoom, fitZoom < m.fit ? 10 : 3, delta);
-    }
-    ortho.zoom = m.fit * stage.current.zoom;
+    const fit = (Math.min(size.width, size.height) / (2 * m.radius)) * FILL;
+    ortho.zoom = fit * stage.current.zoom;
     ortho.updateProjectionMatrix();
 
     // Layer labels: beside each layer's right edge, fading in as the layers part.
@@ -433,7 +454,7 @@ export default function ElectrodeArray({
       <group ref={labelAnchor}>
         {selected !== null && (
           <Html zIndexRange={[10, 0]} pointerEvents="none">
-            <div className="-translate-x-1/2 -translate-y-[calc(100%+14px)] whitespace-nowrap border border-[#346DAE] bg-white/90 px-2 py-1 font-mono text-[11px] uppercase tracking-wider text-[#144B9B]">
+            <div className="-translate-x-1/2 -translate-y-[calc(100%+14px)] whitespace-nowrap border border-[#346DAE] bg-white/90 px-2 py-1 font-mono text-[11px] tracking-wider text-[#144B9B]">
               Ch {String(selected + 1).padStart(3, "0")}
             </div>
           </Html>

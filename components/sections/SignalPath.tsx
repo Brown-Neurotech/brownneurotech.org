@@ -2,31 +2,50 @@
 
 import { useReducedMotion } from "motion/react";
 import { Fragment, useEffect, useRef, useState } from "react";
-import PageContainer from "@/components/layout/PageContainer";
 import Reveal from "@/components/motion/Reveal";
 import AccentText from "@/components/ui/AccentText";
+import { Card } from "@/components/ui/Card";
+import SectionHeading, { SECTION_BODY } from "@/components/ui/SectionHeading";
 import { BCI_DEMO, type BciApplicationId } from "@/lib/content";
+import ArmOutput from "./signal-path/ArmOutput";
+import CursorOutput from "./signal-path/CursorOutput";
 import DecoderNetwork from "./signal-path/DecoderNetwork";
 import FeatureHeatmap from "./signal-path/FeatureHeatmap";
 import { SURFACE } from "./signal-path/palette";
 import RecordingTraces from "./signal-path/RecordingTraces";
 import SpeechOutput from "./signal-path/SpeechOutput";
-import { createClock } from "./signal-path/timeline";
+import { createClock, type Clock } from "./signal-path/timeline";
 
 /** Frame shown when motion is reduced: the decoded sentence is complete. */
 const STATIC_TIME = 11;
 const OUTPUT_PANEL_ID = "bci-output";
-const FIGURE_HEIGHT = "h-[168px] lg:h-[180px] xl:h-[200px]";
+/** The three pipeline figures share one size. */
+const FIGURE_HEIGHT = "h-40 lg:h-44";
+const FIGURE = `overflow-hidden rounded-md ${FIGURE_HEIGHT}`;
 const FADE =
   "transition-opacity duration-500 ease-in-out motion-reduce:transition-none";
-const LINK_FOCUS =
-  "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cobalt";
+const FOCUS =
+  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt";
+const PANEL_TEXT = "text-[15px] leading-snug text-ink-soft";
 
+const OUTPUTS: Record<BciApplicationId, (clock: Clock) => React.ReactNode> = {
+  speech: (clock) => (
+    <SpeechOutput clock={clock} sentences={BCI_DEMO.sentences} />
+  ),
+  cursor: (clock) => <CursorOutput clock={clock} />,
+  motor: (clock) => <ArmOutput clock={clock} />,
+};
+
+/** Arrow between pipeline stages: pointing right beside them, down when stacked. */
 function FlowArrow() {
   return (
-    <li aria-hidden className={`hidden items-center lg:flex ${FIGURE_HEIGHT}`}>
-      <svg viewBox="0 0 20 10" className="w-5 stroke-ink-faint" fill="none">
-        <path d="M1 5h17M14 1.5 18 5l-4 3.5" strokeWidth={1.25} />
+    <li aria-hidden className="flex items-center justify-center lg:h-44">
+      <svg
+        viewBox="0 0 20 10"
+        className="w-5 rotate-90 stroke-ink-faint lg:rotate-0"
+        fill="none"
+      >
+        <path d="M1 5h17M14 1.5 18 5l-4 3.5" strokeWidth={1.5} />
       </svg>
     </li>
   );
@@ -79,7 +98,7 @@ export default function SignalPath() {
   const figures = [
     <RecordingTraces key="record" clock={clock} className={FIGURE_HEIGHT} />,
     <FeatureHeatmap key="process" clock={clock} className={FIGURE_HEIGHT} />,
-    <div key="decode" className={FIGURE_HEIGHT}>
+    <div key="decode" className="h-full px-6 py-4">
       <DecoderNetwork clock={clock} />
     </div>,
   ];
@@ -89,90 +108,112 @@ export default function SignalPath() {
       ref={root}
       id="signal-path"
       aria-labelledby="signal-path-heading"
-      className="border-y border-rule"
-      style={{ backgroundColor: SURFACE }}
+      className="relative"
     >
-      <PageContainer className="py-16 md:py-20 lg:py-24">
-        <Reveal y={10}>
-          <h2
-            id="signal-path-heading"
-            className="text-center text-section text-ink"
-          >
-            {BCI_DEMO.heading}
-          </h2>
-          <p className="mx-auto mt-5 max-w-[760px] text-center text-lead text-balance text-ink">
-            <AccentText segments={BCI_DEMO.intro} />
-          </p>
-          <div
-            role="tablist"
-            aria-label="Application"
-            className="mt-10 flex flex-wrap justify-center gap-x-8 gap-y-3"
-          >
-            {applications.map((item, index) => {
-              const selected = item.id === application;
-              return (
+      <Reveal y={10}>
+        <Card>
+          <div className="mx-auto max-w-[700px] text-center">
+            <SectionHeading id="signal-path-heading" title={BCI_DEMO.heading} />
+            <p className={`mt-3 ${SECTION_BODY}`}>
+              <AccentText segments={BCI_DEMO.intro} />
+            </p>
+          </div>
+
+          <ol className="mt-8 grid gap-y-3 lg:grid-cols-[minmax(0,1fr)_2.5rem_minmax(0,1fr)_2.5rem_minmax(0,1fr)] lg:items-start">
+            {stages.map((stage, index) => (
+              <Fragment key={stage.title}>
+                {index > 0 && <FlowArrow />}
+                <li className="text-center">
+                  <div className={FIGURE} style={{ backgroundColor: SURFACE }}>
+                    {figures[index]}
+                  </div>
+                  <h3 className="mt-3 text-[15px] font-semibold text-ink">
+                    {stage.title}
+                  </h3>
+                  <p className={`mt-1 ${PANEL_TEXT}`}>{stage.body}</p>
+                </li>
+              </Fragment>
+            ))}
+          </ol>
+
+          <div className="mx-auto mt-10 max-w-3xl">
+            <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
+              <div
+                role="tablist"
+                aria-label="Application"
+                className="flex flex-wrap justify-center gap-1"
+              >
+                {applications.map((item, index) => {
+                  const selected = item.id === application;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      role="tab"
+                      id={`bci-tab-${item.id}`}
+                      aria-selected={selected}
+                      aria-controls={OUTPUT_PANEL_ID}
+                      tabIndex={selected ? 0 : -1}
+                      onClick={() => setApplication(item.id)}
+                      onKeyDown={(event) => selectByKey(event, index)}
+                      className={`h-8 rounded-md px-3 text-sm font-medium transition-colors duration-200 motion-reduce:transition-none ${FOCUS} ${
+                        selected
+                          ? "bg-cobalt text-white"
+                          : "text-ink-soft hover:bg-mist hover:text-ink"
+                      }`}
+                    >
+                      {item.label}
+                    </button>
+                  );
+                })}
+              </div>
+              <div className="flex items-center gap-2 text-caption text-ink-faint">
+                <span>{BCI_DEMO.caption}</span>
                 <button
-                  key={item.id}
                   type="button"
-                  role="tab"
-                  aria-selected={selected}
-                  aria-controls={OUTPUT_PANEL_ID}
-                  tabIndex={selected ? 0 : -1}
-                  onClick={() => setApplication(item.id)}
-                  onKeyDown={(event) => selectByKey(event, index)}
-                  className={`border-b-[1.5px] pb-1.5 text-link transition-colors duration-200 motion-reduce:transition-none ${LINK_FOCUS} ${
-                    selected
-                      ? "border-cobalt text-cobalt"
-                      : "border-transparent text-ink-soft hover:text-ink"
+                  onClick={() => setPausedByVisitor(playing)}
+                  aria-label={
+                    playing ? "Pause demonstration" : "Play demonstration"
+                  }
+                  className={`flex size-8 items-center justify-center rounded-md text-cobalt transition-colors duration-200 hover:bg-mist motion-reduce:transition-none ${FOCUS}`}
+                >
+                  <svg
+                    aria-hidden
+                    viewBox="0 0 12 12"
+                    className="size-3 fill-current"
+                  >
+                    {playing ? (
+                      <path d="M2.5 1.5h2.25v9H2.5zM7.25 1.5H9.5v9H7.25z" />
+                    ) : (
+                      <path d="M3 1.25v9.5L10.5 6z" />
+                    )}
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <div
+              id={OUTPUT_PANEL_ID}
+              role="tabpanel"
+              aria-labelledby={`bci-tab-${application}`}
+              className="relative mt-4 h-[220px] overflow-hidden rounded-md"
+              style={{ backgroundColor: SURFACE }}
+            >
+              {applications.map((item) => (
+                <div
+                  key={item.id}
+                  aria-hidden={item.id !== application}
+                  inert={item.id !== application}
+                  className={`absolute inset-0 flex items-center justify-center p-4 ${FADE} ${
+                    item.id === application ? "opacity-100" : "opacity-0"
                   }`}
                 >
-                  {item.label}
-                </button>
-              );
-            })}
-          </div>
-        </Reveal>
-
-        <Reveal
-          as="ol"
-          y={10}
-          className="mx-auto mt-14 grid max-w-xl gap-y-12 lg:mt-16 lg:max-w-none lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_auto_minmax(0,1fr)] lg:gap-x-6"
-        >
-          {stages.map((stage, index) => (
-            <Fragment key={stage.title}>
-              {index > 0 && <FlowArrow />}
-              <li className="grid content-start gap-y-5 text-center">
-                {figures[index]}
-                <div>
-                  <h3 className="text-subheading text-ink">{stage.title}</h3>
-                  <p className="mx-auto mt-2 max-w-[26ch] text-body text-balance text-ink-soft">
-                    {stage.body}
-                  </p>
+                  {OUTPUTS[item.id](clock)}
                 </div>
-              </li>
-            </Fragment>
-          ))}
-        </Reveal>
-
-        <Reveal y={10} className="mt-14 lg:mt-16">
-          <div
-            id={OUTPUT_PANEL_ID}
-            role="tabpanel"
-            aria-label={
-              applications.find((item) => item.id === application)?.label
-            }
-            className="h-[260px] rounded-[2px] border border-[#E1E7EE] bg-white md:h-[340px]"
-          >
-            <div
-              aria-hidden={application !== "speech"}
-              className={`h-full ${FADE} ${application === "speech" ? "opacity-100" : "opacity-0"}`}
-            >
-              <SpeechOutput clock={clock} sentences={BCI_DEMO.sentences} />
+              ))}
             </div>
-          </div>
 
-          <div className="mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-center text-caption text-ink-faint">
-            <div className="grid">
+            <div className={`mt-3 grid text-center ${PANEL_TEXT}`}>
               {applications.map((item) => (
                 <p
                   key={item.id}
@@ -183,28 +224,9 @@ export default function SignalPath() {
                 </p>
               ))}
             </div>
-            <div className="flex items-center gap-4">
-              <span>{BCI_DEMO.caption}</span>
-              <button
-                type="button"
-                onClick={() => setPausedByVisitor(playing)}
-                aria-label={
-                  playing ? "Pause demonstration" : "Play demonstration"
-                }
-                className={`-m-1.5 p-1.5 text-cobalt transition-colors duration-200 hover:text-ink motion-reduce:transition-none ${LINK_FOCUS}`}
-              >
-                <svg aria-hidden viewBox="0 0 12 12" className="size-3 fill-current">
-                  {playing ? (
-                    <path d="M2.5 1.5h2.25v9H2.5zM7.25 1.5H9.5v9H7.25z" />
-                  ) : (
-                    <path d="M3 1.25v9.5L10.5 6z" />
-                  )}
-                </svg>
-              </button>
-            </div>
           </div>
-        </Reveal>
-      </PageContainer>
+        </Card>
+      </Reveal>
     </section>
   );
 }

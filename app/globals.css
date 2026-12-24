@@ -1,9 +1,9 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-manrope);
   --font-mono: var(--font-geist-mono);
-  --font-display: var(--font-geist-sans);
+  --font-display: var(--font-manrope);
 }
 
 /* Headings: the body face, set medium and tight. */
@@ -11,10 +11,44 @@
   font-weight: 500;
 }
 
-/* Page layout: `max-w-page` and `px-gutter`, applied through <PageContainer>. */
+/*
+ * Page layout: `max-w-page` and `px-gutter`, applied through <PageContainer>.
+ *
+ * Modular layout, for content grouped into panels:
+ * - `module`: the gap between panels, horizontal and vertical (16px, 24px from `md`).
+ * - `panel`: padding inside a panel, and between the groups within it (24px, 32px from `lg`).
+ * - `stage`: the larger space where panels meet the hero above and the footer below.
+ */
 @theme {
   --container-page: 100rem;
-  --spacing-gutter: clamp(24px, 5vw, 96px);
+  --spacing-gutter: clamp(24px, 8vw, 144px);
+  --spacing-module: 1rem;
+  --spacing-panel: 1.5rem;
+  --spacing-stage: 3rem;
+}
+
+@media (width >= 48rem) {
+  :root {
+    --spacing-module: 1.5rem;
+  }
+}
+
+@media (width >= 64rem) {
+  :root {
+    --spacing-panel: 2rem;
+  }
+}
+
+/*
+ * The shared layout grid: one column on small screens, twelve from `lg`, with a
+ * 24px gutter. Place children with `lg:col-span-*` and `lg:col-start-*`.
+ */
+@utility page-grid {
+  display: grid;
+  gap: 1.5rem;
+  @variant lg {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
 }
 
 /* Palette: paper, ink, and one cobalt. `signal` is reserved for live/active states. */
@@ -28,7 +62,14 @@
   --color-cobalt: #144b9b;
   --color-cobalt-soft: #8db9e8;
   --color-signal: #0755e9;
-  --color-navy: #142333;
+  --color-navy: #0c1726;
+}
+
+/* Secondary accents: pastel surfaces, one per program. Their darker inks live in components/illustrations/tones.ts. */
+@theme {
+  --color-periwinkle: #dce6fa;
+  --color-seafoam: #d9ebe5;
+  --color-sand: #f1e5d3;
 }
 
 /*
@@ -111,6 +152,14 @@ html {
 body {
   background: var(--color-paper);
   color: var(--color-ink);
+}
+
+/* Controls don't inherit text-transform by default; they should follow the site-wide lowercase. */
+button,
+input,
+select,
+textarea {
+  text-transform: inherit;
 }
 
 ::selection {

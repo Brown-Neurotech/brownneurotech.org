@@ -1,95 +1,105 @@
 import type { Metadata } from "next";
-import Image from "next/image";
+import AmbientPage from "@/components/layout/AmbientPage";
 import PageContainer from "@/components/layout/PageContainer";
-import EventDirectory, { type EventRow } from "@/components/sections/events/EventDirectory";
-import PageHeader from "@/components/ui/PageHeader";
-import { EVENT_TYPES, getEventSchedule, type ClubEvent } from "@/lib/events";
+import Reveal from "@/components/motion/Reveal";
+import type { EventListing } from "@/components/sections/events/EventCard";
+import EventDirectory, {
+  type EventDay,
+} from "@/components/sections/events/EventDirectory";
+import CasedText from "@/components/ui/CasedText";
+import SectionHeading, { SECTION_BODY } from "@/components/ui/SectionHeading";
+import { EVENTS_PAGE } from "@/lib/content";
+import { getEventSchedule, type ClubEvent } from "@/lib/events";
+import { SITE } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Events",
-  description: "Upcoming and past Brown Neurotech events: reading group meetings, workshops, and talks.",
+  description:
+    "Upcoming and past Brown Neurotech events: workshops, reading groups, talks, and hackathons.",
 };
 
-/** "February 19", with the year added when it isn't the current one. */
-function formatDate(date: string, today: string, weekday = false) {
-  return new Date(`${date}T00:00:00Z`).toLocaleDateString("en-US", {
-    weekday: weekday ? "long" : undefined,
-    month: "long",
+/** Event dates are calendar days, so they're read and formatted in UTC to keep the day fixed. */
+const day = (date: string) => new Date(`${date}T00:00:00Z`);
+
+function dateRange(event: ClubEvent, thisYear: string) {
+  const format = new Intl.DateTimeFormat("en-US", {
+    month: "short",
     day: "numeric",
-    year: date.slice(0, 4) === today.slice(0, 4) ? undefined : "numeric",
+    year: event.endDate.startsWith(thisYear) ? undefined : "numeric",
     timeZone: "UTC",
   });
+  return event.endDate === event.date
+    ? format.format(day(event.date))
+    : format.formatRange(day(event.date), day(event.endDate));
 }
 
-function toRow(event: ClubEvent, today: string): EventRow {
+function toListing(event: ClubEvent, thisYear: string): EventListing {
   return {
     id: event.id,
-    date: formatDate(event.date, today),
-    time: event.time,
     title: event.title,
+    dateRange: dateRange(event, thisYear),
+    location: event.location,
+    organizer: event.organizer,
     url: event.url,
-    details: [EVENT_TYPES[event.type], event.location].filter(Boolean).join(" · "),
+    image: event.image,
   };
 }
 
-function FeaturedEvent({ event, today }: { event: ClubEvent; today: string }) {
-  const logistics = [event.time, event.location].filter(Boolean).join(" · ");
-  return (
-    <section
-      aria-labelledby="featured-event"
-      className={`grid items-center gap-x-16 gap-y-10 ${event.image ? "lg:grid-cols-2" : ""}`}
-    >
-      <div className="max-w-2xl">
-        <p className="text-base font-medium text-ink-soft">{formatDate(event.date, today, true)}</p>
-        <h2 id="featured-event" className="mt-3 text-section text-cobalt">
-          {event.title}
-        </h2>
-        {event.description && <p className="mt-5 text-body text-ink-soft">{event.description}</p>}
-        {logistics && <p className="mt-4 text-base text-ink-soft">{logistics}</p>}
-        {event.url && (
-          <a
-            href={event.url}
-            className="mt-6 inline-block text-link text-cobalt underline decoration-cobalt/40 underline-offset-4 transition-colors duration-200 hover:decoration-cobalt focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cobalt motion-reduce:transition-none"
-          >
-            Event details
-          </a>
-        )}
-      </div>
-      {event.image && (
-        <div className="relative aspect-[4/3] overflow-hidden bg-mist">
-          <Image
-            src={event.image.src}
-            alt={event.image.alt}
-            fill
-            sizes="(min-width: 1024px) 45vw, 100vw"
-            className="object-cover"
-          />
-        </div>
-      )}
-    </section>
-  );
+/** Events grouped by their first day, keeping the order they arrive in. */
+function byDay(events: ClubEvent[], thisYear: string): EventDay[] {
+  const days = new Map<string, EventDay>();
+  for (const event of events) {
+    const existing = days.get(event.date);
+    const listing = toListing(event, thisYear);
+    if (existing) {
+      existing.events.push(listing);
+      continue;
+    }
+    days.set(event.date, {
+      date: event.date,
+      monthDay: day(event.date).toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric",
+        timeZone: "UTC",
+      }),
+      weekday: day(event.date).toLocaleDateString("en-US", {
+        weekday: "long",
+        timeZone: "UTC",
+      }),
+      events: [listing],
+    });
+  }
+  return [...days.values()];
 }
 
 export default async function EventsPage() {
   const { today, upcoming, past } = await getEventSchedule();
-  // An explicitly featured upcoming event wins; otherwise the next event by date.
-  const featured = upcoming.find((event) => event.featured) ?? upcoming[0];
-  const listed = upcoming.filter((event) => event !== featured);
+  const thisYear = today.slice(0, 4);
 
   return (
-    <>
-      <PageHeader id="events" title="Events" />
-      <PageContainer className="pt-14 pb-20 md:pt-16 md:pb-24 lg:pt-20 lg:pb-28">
-        {featured && (
-          <div className="mb-14 border-b border-rule pb-14 md:mb-16 md:pb-16">
-            <FeaturedEvent event={featured} today={today} />
+    <AmbientPage className="flex flex-1 flex-col pt-16">
+      <PageContainer className="pt-stage pb-stage">
+        <Reveal y={10}>
+          <div data-ambient-quiet className="max-w-2xl">
+            <SectionHeading
+              as="h1"
+              id="events-heading"
+              title={EVENTS_PAGE.heading}
+            />
+            <p className={`mt-3 ${SECTION_BODY}`}>
+              <CasedText>{EVENTS_PAGE.subtitle}</CasedText>
+            </p>
           </div>
-        )}
-        <EventDirectory
-          upcoming={listed.map((event) => toRow(event, today))}
-          past={past.map((event) => toRow(event, today))}
-        />
+        </Reveal>
+
+        <Reveal y={10} className="mt-8">
+          <EventDirectory
+            upcoming={byDay(upcoming, thisYear)}
+            past={byDay(past, thisYear)}
+            signupUrl={SITE.signupUrl || undefined}
+          />
+        </Reveal>
       </PageContainer>
-    </>
+    </AmbientPage>
   );
 }

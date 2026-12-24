@@ -1,12 +1,13 @@
 import IllustrationFrame from "./IllustrationFrame";
+import type { Tone } from "./tones";
 
 const DRAW = "motion-safe:group-hover:animate-trace-draw";
 
-export default function SpeakerSeriesIllustration() {
+export default function SpeakerSeriesIllustration({ tone, className }: { tone: Tone; className?: string }) {
   return (
-    <IllustrationFrame id="speaker-series" ink="#626E91">
-      <rect x="35" y="27" width="94" height="65" fill="#F0EFF6" />
-      <rect x="151" y="68" width="94" height="65" fill="#D5D7E5" />
+    <IllustrationFrame tone={tone} className={className}>
+      <rect x="35" y="27" width="94" height="65" fill={tone.fills[0]} />
+      <rect x="151" y="68" width="94" height="65" fill={tone.fills[1]} />
       <path
         d="M47 59H58L64 47L72 75L81 42L90 65L98 55H117"
         pathLength={1}

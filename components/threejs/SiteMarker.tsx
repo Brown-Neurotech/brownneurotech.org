@@ -26,7 +26,7 @@ export default function SiteMarker({ visible, ref }: SiteMarkerProps) {
       <span className="absolute -top-4 -left-4 size-8 rounded-full border border-signal motion-safe:animate-site-ping" />
       <span className="absolute -top-[3px] -left-[3px] size-[6px] rounded-full bg-signal" />
       <span className="absolute top-0 left-6 h-px w-10 bg-cobalt" />
-      <span className="absolute -top-[13px] left-[68px] border border-[#346DAE] bg-white/90 px-2 py-1 font-mono text-[11px] whitespace-nowrap text-cobalt uppercase tracking-wider">
+      <span className="absolute -top-[13px] left-[68px] border border-[#346DAE] bg-white/90 px-2 py-1 font-mono text-[11px] whitespace-nowrap text-cobalt tracking-wider">
         Implant site
       </span>
     </div>

@@ -1,35 +1,44 @@
-import Link from "next/link";
-import PageContainer from "@/components/layout/PageContainer";
 import Reveal from "@/components/motion/Reveal";
-import AccentText from "@/components/ui/AccentText";
+import { Card, PANEL_DIVIDER } from "@/components/ui/Card";
+import SectionHeading, { SECTION_BODY } from "@/components/ui/SectionHeading";
+import TextLink from "@/components/ui/TextLink";
 import { HOME_INTRO } from "@/lib/content";
 
-/** Short introduction to the club, with a way through to the About page. */
+/** Introduction to the club and who can join, as one panel above the programs. */
 export default function HomeMission() {
   return (
-    <PageContainer as="section" id="mission" className="py-14 md:py-16 lg:py-20">
-      <Reveal
-        y={10}
-        className="grid items-start gap-x-16 gap-y-6 md:grid-cols-3 lg:gap-x-20"
-      >
-        <h2 className="text-section text-ink">
-          {HOME_INTRO.heading}
-        </h2>
-        <div className="max-w-3xl md:col-span-2">
-          <p className="text-lead text-ink">
-            <AccentText segments={HOME_INTRO.intro} />
-          </p>
-          <p className="mt-5 text-body text-ink-soft">
-            {HOME_INTRO.body}
-          </p>
-          <Link
-            href="/about"
-            className="mt-6 inline-block text-link text-cobalt underline decoration-cobalt/40 underline-offset-4 transition-colors duration-200 hover:decoration-cobalt focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cobalt motion-reduce:transition-none"
+    <section
+      id="mission"
+      aria-labelledby="mission-heading"
+      className="relative"
+    >
+      <Reveal y={10}>
+        <Card className="grid gap-panel lg:grid-cols-12 lg:gap-0">
+          <div className="flex flex-col lg:col-span-7 lg:pr-panel">
+            <SectionHeading id="mission-heading" title={HOME_INTRO.heading} />
+            <p className={`mt-2 text-ink ${SECTION_BODY}`}>
+              {HOME_INTRO.intro}
+            </p>
+            <TextLink href="/about" className="mt-auto pt-4">
+              Learn more
+            </TextLink>
+          </div>
+
+          <div
+            className={`flex flex-col border-t pt-panel lg:col-span-5 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-panel ${PANEL_DIVIDER}`}
           >
-            Learn more
-          </Link>
-        </div>
+            <h3 className="text-xl font-semibold tracking-[-0.02em] text-ink">
+              {HOME_INTRO.eligibility.heading}
+            </h3>
+            <p className={`mt-2 ${SECTION_BODY}`}>
+              {HOME_INTRO.eligibility.body}
+            </p>
+            <TextLink href="/join" className="mt-auto pt-4">
+              Get involved
+            </TextLink>
+          </div>
+        </Card>
       </Reveal>
-    </PageContainer>
+    </section>
   );
 }

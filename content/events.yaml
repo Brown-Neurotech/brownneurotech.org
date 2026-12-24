@@ -3,18 +3,36 @@
 # this one list, so add an event here once. Events on or after today are upcoming.
 #
 # - id: reading-group-2027-02-04    # stable, unique
-#   type: reading-group             # reading-group | workshop | speaker-series | meeting
+#   type: reading-group             # reading-group | workshop | speaker-series | meeting | hackathon
 #   title: Decoding speech from cortex
-#   date: 2027-02-04                # YYYY-MM-DD
+#   date: 2027-02-04                # YYYY-MM-DD, first day
+#   endDate: 2027-02-05             # optional: last day of a multi-day event
+#   timezone: America/New_York      # optional: IANA zone the dates are in (default America/New_York)
 #   time: 6:00–7:00 PM              # optional
 #   location: Sciences Library      # optional
+#   organizer: Precision Neuroscience  # optional: who runs it, when not Brown Neurotech
 #   description: One or two sentences.   # optional
 #   url: https://…                  # optional: event details or registration
-#   image:                          # optional, shown on the featured event
+#   image:                          # optional: square-cropped thumbnail on the event card
 #     src: /images/events/….jpg
 #     alt: What the photo shows
-#   featured: true                  # optional: feature this event while it is upcoming
+#   featured: true                  # optional: highlight this event where a page features one
 #   required: [willett-2023]        # reading group only: paper ids from content/papers/
 #   optional: [metzger-2023]
 
-events: []
+events:
+  - id: brain-storm-bci-hackathon-2027
+    type: hackathon
+    title: Brain Storm BCI Hackathon 2027
+    date: 2027-02-19
+    endDate: 2027-02-20
+    timezone: America/New_York
+    time: "Fri 9:00 AM–9:00 PM · Sat 9:00 AM–4:30 PM"
+    location: Boston, MA
+    organizer: Precision Neuroscience
+    description: >-
+      A two-day, in-person hackathon for university students, hosted by Precision Neuroscience.
+      Teams of up to four build with real brain data on a decoding track or a UI/UX and
+      assistive technology track. No BCI experience required.
+    url: https://luma.com/dipuv6g8
+    featured: true

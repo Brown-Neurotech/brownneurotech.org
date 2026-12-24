@@ -18,11 +18,23 @@ export default function GridBackdrop({
     <svg
       aria-hidden
       className={`pointer-events-none absolute inset-0 h-full w-full ${className}`}
-      style={{ maskImage: `linear-gradient(to bottom, black, rgb(0 0 0 / ${fadeTo}))` }}
+      style={{
+        maskImage: `linear-gradient(to bottom, black, rgb(0 0 0 / ${fadeTo}))`,
+      }}
     >
       <defs>
-        <pattern id={id} width={cell} height={cell} patternUnits="userSpaceOnUse">
-          <path d={`M${cell} 0H0V${cell}`} fill="none" stroke="#CDDBEA" strokeWidth="1" />
+        <pattern
+          id={id}
+          width={cell}
+          height={cell}
+          patternUnits="userSpaceOnUse"
+        >
+          <path
+            d={`M${cell} 0H0V${cell}`}
+            fill="none"
+            stroke="#CDDBEA"
+            strokeWidth="1"
+          />
         </pattern>
       </defs>
       <rect width="100%" height="100%" fill={`url(#${id})`} />

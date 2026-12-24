@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { DATA_COLORS, SPEECH_HIGHLIGHT } from "./palette";
 import { LOOP_SECONDS } from "./simulation";
 import { minimumJerk, smoothstep, type Clock } from "./timeline";
 
@@ -91,7 +92,8 @@ export default function CursorOutput({ clock }: { clock: Clock }) {
           strokeWidth={1.5}
           strokeOpacity={0.3}
           fillOpacity={0}
-          className="fill-cobalt stroke-cobalt"
+          fill={SPEECH_HIGHLIGHT}
+          stroke={DATA_COLORS.blue}
         />
       ))}
       <circle
@@ -108,7 +110,7 @@ export default function CursorOutput({ clock }: { clock: Clock }) {
         cx={CENTER}
         cy={CENTER}
         r={6}
-        className="fill-cobalt"
+        fill={DATA_COLORS.blue}
       />
     </svg>
   );

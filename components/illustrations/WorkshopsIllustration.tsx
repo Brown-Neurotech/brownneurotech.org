@@ -1,11 +1,10 @@
 import IllustrationFrame from "./IllustrationFrame";
+import type { Tone } from "./tones";
 import { TRACES } from "./workshop-traces";
 
-const INK = "#477D69";
-
-export default function WorkshopsIllustration() {
+export default function WorkshopsIllustration({ tone, className }: { tone: Tone; className?: string }) {
   return (
-    <IllustrationFrame id="workshops" ink={INK}>
+    <IllustrationFrame tone={tone} className={className}>
       {TRACES.map((d, i) => {
         const y = 32 + i * 32;
         return (
@@ -23,7 +22,7 @@ export default function WorkshopsIllustration() {
               y={y + 3}
               fontSize="7"
               stroke="none"
-              fill={INK}
+              fill={tone.ink}
               className="font-mono"
             >
               {String(i + 1).padStart(2, "0")}
