@@ -1,6 +1,12 @@
-import { readFileSync, readdirSync } from "node:fs";
+import { readdirSync } from "node:fs";
 import path from "node:path";
-import { parse } from "yaml";
+import {
+  ContentError,
+  optionalText,
+  readYaml,
+  record,
+  text,
+} from "./yaml-content";
 
 /**
  * Shared paper collection in content/papers/, one YAML file per research category,
@@ -12,7 +18,7 @@ import { parse } from "yaml";
  * openAccessUrl? (preferred for the link), foundational.
  */
 
-export const PAPER_CATEGORIES = [
+const PAPER_CATEGORIES = [
   { id: "foundations", title: "Foundations and Reviews" },
   { id: "decoding", title: "Neural Decoding and Machine Learning" },
   { id: "motor", title: "Motor Brain-Computer Interfaces" },
@@ -22,7 +28,7 @@ export const PAPER_CATEGORIES = [
   { id: "noninvasive", title: "Noninvasive Brain-Computer Interfaces" },
 ] as const;
 
-export type PaperCategoryId = (typeof PAPER_CATEGORIES)[number]["id"];
+type PaperCategoryId = (typeof PAPER_CATEGORIES)[number]["id"];
 
 export type Paper = {
   id: string;
@@ -43,32 +49,6 @@ export type Paper = {
 };
 
 const PAPERS_DIR = path.join(process.cwd(), "content", "papers");
-
-export class ContentError extends Error {}
-
-type Fields = Record<string, unknown>;
-
-export function readYaml(file: string): unknown {
-  return parse(readFileSync(file, "utf8"));
-}
-
-export function record(value: unknown, where: string): Fields {
-  if (typeof value !== "object" || value === null || Array.isArray(value)) {
-    throw new ContentError(`${where}: expected a mapping of fields`);
-  }
-  return value as Fields;
-}
-
-export function text(fields: Fields, key: string, where: string): string {
-  const value = fields[key];
-  if (typeof value === "number") return String(value);
-  if (typeof value === "string" && value.trim()) return value.trim();
-  throw new ContentError(`${where}: "${key}" is required`);
-}
-
-export function optionalText(fields: Fields, key: string, where: string): string | undefined {
-  return fields[key] === undefined ? undefined : text(fields, key, where);
-}
 
 function isCategory(id: string): id is PaperCategoryId {
   return PAPER_CATEGORIES.some((category) => category.id === id);

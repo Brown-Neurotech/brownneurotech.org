@@ -1,6 +1,12 @@
 import { readdirSync } from "node:fs";
 import path from "node:path";
-import { ContentError, optionalText, readYaml, record, text } from "./papers";
+import {
+  ContentError,
+  optionalText,
+  readYaml,
+  record,
+  text,
+} from "./yaml-content";
 
 export type TeamMember = {
   name: string;

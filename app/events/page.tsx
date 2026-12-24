@@ -1,16 +1,13 @@
 import type { Metadata } from "next";
-import AmbientPage from "@/components/layout/AmbientPage";
-import PageContainer from "@/components/layout/PageContainer";
-import Reveal from "@/components/motion/Reveal";
-import type { EventListing } from "@/components/sections/events/EventCard";
+import AmbientPage from "@/components/AmbientPage";
+import PageContainer from "@/components/PageContainer";
+import Reveal from "@/components/Reveal";
+import type { EventListing } from "./EventCard";
 import EventDirectory, {
   type EventDay,
-} from "@/components/sections/events/EventDirectory";
-import CasedText from "@/components/ui/CasedText";
-import SectionHeading, { SECTION_BODY } from "@/components/ui/SectionHeading";
-import { EVENTS_PAGE } from "@/lib/content";
+} from "./EventDirectory";
+import SectionHeading, { SECTION_BODY } from "@/components/SectionHeading";
 import { getEventSchedule, type ClubEvent } from "@/lib/events";
-import { SITE } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Events",
@@ -80,23 +77,21 @@ export default async function EventsPage() {
     <AmbientPage className="flex flex-1 flex-col pt-16">
       <PageContainer className="pt-stage pb-stage">
         <Reveal y={10}>
-          <div data-ambient-quiet className="max-w-2xl">
+          <header data-ambient-quiet className="max-w-2xl">
             <SectionHeading
               as="h1"
-              id="events-heading"
-              title={EVENTS_PAGE.heading}
+              title="events"
             />
             <p className={`mt-3 ${SECTION_BODY}`}>
-              <CasedText>{EVENTS_PAGE.subtitle}</CasedText>
+              Workshops, reading groups, talks, and hackathons.
             </p>
-          </div>
+          </header>
         </Reveal>
 
         <Reveal y={10} className="mt-8">
           <EventDirectory
             upcoming={byDay(upcoming, thisYear)}
             past={byDay(past, thisYear)}
-            signupUrl={SITE.signupUrl || undefined}
           />
         </Reveal>
       </PageContainer>

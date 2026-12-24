@@ -1,14 +1,13 @@
 import { cacheLife } from "next/cache";
 import path from "node:path";
+import { getPapers, type Paper } from "./papers";
 import {
   ContentError,
-  getPapers,
   optionalText,
   readYaml,
   record,
   text,
-  type Paper,
-} from "./papers";
+} from "./yaml-content";
 
 /**
  * The shared event collection in content/events.yaml. Every page that lists events
@@ -16,7 +15,7 @@ import {
  * event is never entered twice. Reading group meetings reference papers by id.
  */
 
-export const EVENT_TYPES = {
+const EVENT_TYPES = {
   "reading-group": "Reading Group",
   workshop: "Workshop",
   "speaker-series": "Speaker Series",
@@ -24,12 +23,12 @@ export const EVENT_TYPES = {
   hackathon: "Hackathon",
 } as const;
 
-export type EventType = keyof typeof EVENT_TYPES;
+type EventType = keyof typeof EVENT_TYPES;
 
 /** Time zone for events that don't name one: the club's, in Providence. */
 const DEFAULT_TIMEZONE = "America/New_York";
 
-export type EventStatus = "upcoming" | "ongoing" | "past";
+type EventStatus = "upcoming" | "ongoing" | "past";
 
 export type ClubEvent = {
   id: string;
@@ -171,7 +170,7 @@ function toEvent(value: unknown, where: string, now: Date): ClubEvent {
   };
 }
 
-function loadEvents(now: Date): ClubEvent[] {
+export function loadEvents(now: Date): ClubEvent[] {
   const events = record(readYaml(FILE) ?? {}, WHERE).events ?? [];
   if (!Array.isArray(events))
     throw new ContentError(`${WHERE}: "events" must be a list`);
