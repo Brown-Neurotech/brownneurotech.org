@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import Image from "next/image";
-import { Card } from "@/components/Card";
+import type { ReactNode } from "react";
 import CasedText from "@/components/CasedText";
+import { PaperReadingIllustration, TONES } from "@/components/illustrations";
 import PageContainer from "@/components/PageContainer";
 import Reveal from "@/components/Reveal";
 import SectionHeading, { SECTION_BODY } from "@/components/SectionHeading";
-import TextLink from "@/components/TextLink";
-import Faq from "./Faq";
+import { SIGNUP_URL } from "@/lib/signup-url";
+import { DecoderIllustration, RecordingIllustration } from "./illustrations";
 
 export const metadata: Metadata = {
   title: "About",
@@ -14,138 +14,138 @@ export const metadata: Metadata = {
     "Brown Neurotech is a student-run organization at Brown University making neurotechnology accessible to students of all backgrounds.",
 };
 
-const CREDIT_LINK =
-  "normal-case underline decoration-rule underline-offset-2 hover:text-cobalt hover:decoration-cobalt";
+const PANEL = "rounded-xl border border-line bg-white";
 
-function CampusPhoto() {
-  return (
-    <figure>
-      <div className="relative aspect-[4/3] overflow-hidden rounded-xl border border-line bg-mist">
-        <Image
-          src="/images/brown-erc.jpg"
-          alt="A modern glass and metal university building on a street corner under a pale winter sky, with bare trees and a steel sculpture on the lawn."
-          fill
-          sizes="(min-width: 1024px) 40vw, 100vw"
-          loading="eager"
-          className="object-cover"
-        />
-      </div>
-      <figcaption className="mt-3 flex flex-wrap justify-between gap-x-6 gap-y-1">
-        <span className="text-sm text-ink-soft">
-          <CasedText>
-            The Engineering Research Center at Brown, in Providence.
-          </CasedText>
-        </span>
-        <span className="font-mono text-[10px] tracking-[0.1em] text-ink-faint">
-          Photo:{" "}
-          <a
-            href="https://commons.wikimedia.org/wiki/File:Engineering_Research_Center_at_Brown_University.jpg"
-            target="_blank"
-            className={CREDIT_LINK}
-          >
-            Kenneth C. Zirkel
-          </a>
-          ,{" "}
-          <a
-            href="https://creativecommons.org/licenses/by/4.0/"
-            target="_blank"
-            rel="license"
-            className={CREDIT_LINK}
-          >
-            CC BY 4.0
-          </a>
-        </span>
-      </figcaption>
-    </figure>
-  );
-}
+const ACTIVITIES = [
+  {
+    title: "Workshops",
+    body: "Learn the fundamentals of neural recording, signal processing, and hardware through hands-on sessions.",
+    Illustration: RecordingIllustration,
+    surface: "bg-seafoam",
+    tone: TONES.seafoam,
+  },
+  {
+    title: "Reading groups",
+    body: "Explore foundational and recent neurotechnology research while building the background needed for projects.",
+    Illustration: PaperReadingIllustration,
+    surface: "bg-sand",
+    tone: TONES.sand,
+  },
+  {
+    title: "Projects",
+    body: "Apply what you've learned through collaborative, semester-long software and hardware projects.",
+    Illustration: DecoderIllustration,
+    surface: "bg-periwinkle",
+    tone: TONES.periwinkle,
+  },
+];
+
+const QUESTIONS: { question: string; answer: ReactNode }[] = [
+  {
+    question: "Do I need prior experience?",
+    answer:
+      "No! Our workshops and projects accommodate students of all experience levels.",
+  },
+  {
+    question: "Who can join?",
+    answer: (
+      <CasedText>
+        All Brown undergraduates are welcome, regardless of concentration or
+        academic background.
+      </CasedText>
+    ),
+  },
+  {
+    question: "What is the time commitment?",
+    answer:
+      "Participation depends on your involvement. You can attend individual workshops and reading groups or commit to a semester-long project.",
+  },
+  {
+    question: "How can I get involved?",
+    answer: (
+      <>
+        Fill out our{" "}
+        <a
+          href={SIGNUP_URL}
+          target="_blank"
+          className="font-medium text-cobalt underline decoration-cobalt/40 underline-offset-4 transition-colors hover:decoration-cobalt"
+        >
+          interest form
+        </a>{" "}
+        to receive updates about upcoming meetings, workshops, and project
+        opportunities.
+      </>
+    ),
+  },
+];
 
 export default function AboutPage() {
   return (
-    <PageContainer className="flex flex-col gap-module pt-stage pb-stage">
-      {/* The introduction sits on the background; the gap below it adds up to the stage spacing. */}
-      <Reveal
-        y={10}
-        className="mb-[calc(var(--spacing-stage)-var(--spacing-module))]"
-      >
-        <div
-          id="mission"
-          className="grid scroll-mt-28 items-start gap-panel lg:grid-cols-[60fr_40fr]"
-        >
-          <div className="max-w-2xl">
-            <SectionHeading as="h1" title="about us" />
-            <p className="mt-3 text-[19px] leading-[1.5] text-ink lg:text-[22px]">
-              Our mission is to make{" "}
-              <span className="text-cobalt">neurotechnology</span> accessible to
-              students of all backgrounds and experience levels.
-            </p>
-            <div className={`mt-5 ${SECTION_BODY}`}>
-              <p>
-                <CasedText>
-                  Brown Neurotech is a student-run organization at Brown
-                  University focused on neurotechnology and brain-computer
-                  interfaces. We bring together students across disciplines to
-                  explore the intersection of neuroscience, engineering, and
-                  computer science.
-                </CasedText>
-              </p>
-              <p>
-                <CasedText>
-                  Brown has a longstanding history of research in brain-computer
-                  interfaces. We aim to engage the undergraduate community with
-                  this growing field and create opportunities for students to
-                  learn and collaborate.
-                </CasedText>
-              </p>
-            </div>
-          </div>
-          <CampusPhoto />
+    <PageContainer className="flex flex-col gap-16 pt-stage pb-stage lg:gap-20">
+      <Reveal y={10}>
+        <SectionHeading as="h1" title="about us" />
+        <div className="mt-4 max-w-3xl space-y-4 text-[19px] leading-[1.6] text-ink-soft lg:text-[21px]">
+          <p>
+            <CasedText>
+              Brown Neurotech is a student-run organization exploring
+              neurotechnology and brain-computer interfaces through hands-on
+              projects, workshops, and research discussions.
+            </CasedText>
+          </p>
+          <p>
+            We aim to make neurotechnology accessible to students of all
+            concentrations and experience levels.
+          </p>
         </div>
       </Reveal>
 
-      <Reveal y={10} className="grid gap-module lg:grid-cols-2">
-        <Card>
-          <SectionHeading title="why neurotech?" />
-          <p className={`mt-3 ${SECTION_BODY}`}>
-            Neurotechnology sits where neuroscience, engineering, and computer
-            science meet: recording activity from the brain, making sense of it,
-            and turning it into tools that help people communicate, move, and
-            interact with the world. It&apos;s a young, fast-moving field, and
-            every one of those disciplines has something to add.
-          </p>
-        </Card>
-
-        <Card className="flex flex-col">
-          <SectionHeading title="who can join?" />
-          <div className={`mt-3 ${SECTION_BODY}`}>
-            <p>
-              Students from every discipline and experience level are welcome.
-              No prior experience is required.
-            </p>
-            <p>
-              Whether you&apos;re interested in neuroscience, computer science,
-              engineering, or simply curious about neurotechnology, we&apos;d
-              love to have you.
-            </p>
-          </div>
-          <TextLink href="/join" className="mt-auto pt-4">
-            Get involved
-          </TextLink>
-        </Card>
+      <Reveal as="section" y={10}>
+        <SectionHeading title="how our semester works" />
+        <ol className="mt-8 grid gap-module md:grid-cols-3">
+          {ACTIVITIES.map(
+            ({ title, body, Illustration, surface, tone }, index) => (
+              <li key={title} className={`${PANEL} overflow-hidden`}>
+                <div className={`p-3 ${surface}`}>
+                  <Illustration tone={tone} className="w-full" />
+                </div>
+                <div className="p-5 lg:p-6">
+                  <h3 className="flex items-baseline gap-3 text-[21px] font-semibold tracking-[-0.02em] text-ink">
+                    <span className="font-mono text-sm font-normal tracking-normal text-cobalt">
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
+                    {title}
+                  </h3>
+                  <p className={`mt-2 ${SECTION_BODY}`}>{body}</p>
+                </div>
+              </li>
+            ),
+          )}
+        </ol>
       </Reveal>
 
-      <Reveal y={10}>
-        <Card className="grid gap-panel lg:grid-cols-12">
-          <div className="lg:col-span-4">
-            <SectionHeading title="frequently asked questions" />
-            <TextLink href="/join" className="mt-3">
-              Join the interest list
-            </TextLink>
-          </div>
-          <div className="lg:col-span-8">
-            <Faq />
-          </div>
-        </Card>
+      <Reveal
+        as="section"
+        y={10}
+        className="grid gap-x-module gap-y-3 md:grid-cols-3"
+      >
+        <SectionHeading title="speaker series" />
+        <p className={`max-w-3xl md:col-span-2 ${SECTION_BODY}`}>
+          Connect with researchers and industry professionals, learn about
+          emerging neurotechnologies, and explore research and career paths in
+          the field.
+        </p>
+      </Reveal>
+
+      <Reveal as="section" y={10} className={`${PANEL} p-panel`}>
+        <SectionHeading title="frequently asked questions" />
+        <dl className="mt-8 grid gap-x-8 gap-y-10 md:grid-cols-2 lg:gap-x-12">
+          {QUESTIONS.map(({ question, answer }) => (
+            <div key={question}>
+              <dt className="text-lg font-semibold text-ink">{question}</dt>
+              <dd className={`mt-2 max-w-xl ${SECTION_BODY}`}>{answer}</dd>
+            </div>
+          ))}
+        </dl>
       </Reveal>
     </PageContainer>
   );

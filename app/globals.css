@@ -59,7 +59,7 @@
   --color-electrode: rgb(90 125 170 / 0.22);
 }
 
-/* Secondary accents: pastel surfaces, one per program. Their darker inks live in app/(home)/illustrations.tsx. */
+/* Secondary accents: pastel surfaces, one per program. Their darker inks live in components/illustrations.tsx. */
 @theme {
   --color-periwinkle: #dce6fa;
   --color-seafoam: #d9ebe5;
@@ -138,8 +138,7 @@
 @media (prefers-reduced-motion: reduce) {
   *,
   ::before,
-  ::after,
-  ::details-content {
+  ::after {
     transition: none !important;
   }
 }

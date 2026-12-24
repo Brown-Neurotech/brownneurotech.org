@@ -19,7 +19,7 @@ export const TONES = {
 
 const MOVING = "transition-transform duration-700 ease-glide";
 
-type IllustrationProps = { tone: Tone; className?: string };
+export type IllustrationProps = { tone: Tone; className?: string };
 
 type IllustrationFrameProps = {
   tone: Tone;
@@ -29,7 +29,7 @@ type IllustrationFrameProps = {
 };
 
 /** A line drawing in one tone. Drawn small, thicken its lines with `[&>g]:[stroke-width:…]`. */
-function IllustrationFrame({
+export function IllustrationFrame({
   tone,
   className = "",
   children,

@@ -1,15 +1,15 @@
 import Link from "next/link";
 import ArrowIcon from "@/components/ArrowIcon";
 import { Card } from "@/components/Card";
-import Reveal from "@/components/Reveal";
-import SectionHeading, { SECTION_BODY } from "@/components/SectionHeading";
-import TextLink from "@/components/TextLink";
 import {
   PaperReadingIllustration,
   ProjectsIllustration,
   TONES,
   WorkshopsIllustration,
-} from "./illustrations";
+} from "@/components/illustrations";
+import Reveal from "@/components/Reveal";
+import SectionHeading, { SECTION_BODY } from "@/components/SectionHeading";
+import TextLink from "@/components/TextLink";
 
 const PROGRAMS = [
   {
