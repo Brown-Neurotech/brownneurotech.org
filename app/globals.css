@@ -48,6 +48,17 @@
   --color-navy: #172331;
 }
 
+/*
+ * Site background: icy blue gradients under a grid of dots spaced like a microelectrode array.
+ * Any deeper and `ink-faint` text on them would fall below a 4.5:1 contrast.
+ */
+@theme {
+  --color-haze-frost: #f3f7fc;
+  --color-haze-ice: #e9f1fa;
+  --color-haze-pale: rgb(212 228 245 / 0.42);
+  --color-electrode: rgb(90 125 170 / 0.22);
+}
+
 /* Secondary accents: pastel surfaces, one per program. Their darker inks live in app/(home)/illustrations.tsx. */
 @theme {
   --color-periwinkle: #dce6fa;
@@ -140,6 +151,54 @@ html {
 body {
   background: var(--color-paper);
   color: var(--color-ink);
+}
+
+body::before,
+body::after {
+  content: "";
+  position: fixed;
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* Larger than the viewport, so its edges stay out of view while it drifts. */
+body::before {
+  inset: -25%;
+  background:
+    radial-gradient(34% 40% at 74% 44%, var(--color-haze-ice), transparent),
+    radial-gradient(40% 36% at 46% 74%, var(--color-haze-frost), transparent),
+    radial-gradient(40% 46% at 27% 32%, var(--color-haze-pale), transparent);
+}
+
+/* Dots fade toward the middle of the page, where the content is. */
+body::after {
+  inset: 0;
+  background: radial-gradient(
+      circle,
+      var(--color-electrode) 1px,
+      transparent 1.5px
+    )
+    center / 38px 38px;
+  mask-image: radial-gradient(
+    ellipse at center,
+    rgb(0 0 0 / 0.55) 30%,
+    black 90%
+  );
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  body::before {
+    animation: haze-drift 30s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes haze-drift {
+  from {
+    transform: translate(-5%, -4%) rotate(-4deg);
+  }
+  to {
+    transform: translate(5%, 4%) rotate(4deg);
+  }
 }
 
 /* Controls don't inherit text-transform by default; they should follow the site-wide lowercase. */

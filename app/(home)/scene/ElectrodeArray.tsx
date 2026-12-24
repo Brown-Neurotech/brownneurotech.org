@@ -1,14 +1,13 @@
 "use client";
 
 import { Html, useGLTF } from "@react-three/drei";
-import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
+import { useFrame, type ThreeEvent } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import {
   mergeGeometries,
   mergeVertices,
 } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { emitGridPulse } from "@/components/NeuralBackground";
 import { gsap, useGSAP } from "@/lib/gsap";
 import { INTERACTIVE_FROM, type Stage } from "./stage";
 
@@ -89,7 +88,6 @@ export const ELECTRODE_COUNT = GRID_SIZE * GRID_SIZE;
 /** Share of the canvas's shorter side the fully exploded array may span. */
 const FILL = 1.05;
 const EXPLODE_DURATION = 1.8;
-const PULSE_INTERVAL = 120; // ms between background waves
 
 const SHANK_COLOR = new THREE.Color(COLORS.shank);
 const TIP_COLOR = new THREE.Color(COLORS.tip);
@@ -326,11 +324,9 @@ export default function ElectrodeArray({
 }: ElectrodeArrayProps) {
   const { scene } = useGLTF(MODEL_URL);
   const array = useMemo(() => buildArray(scene), [scene]);
-  const getThree = useThree((state) => state.get);
 
   const motion = useRef({
     hovered: null as number | null,
-    lastPulse: 0,
     explode: exploded ? 1 : 0,
     radius: 0,
     spread: new Float32Array(LAYERS.length),
@@ -486,20 +482,6 @@ export default function ElectrodeArray({
     }
   });
 
-  // Waves travel outward from the array's on-screen center (the camera target)
-  // through the hovered electrode.
-  const pulseFrom = (event: ThreeEvent<PointerEvent>) => {
-    const now = performance.now();
-    if (now - motion.current.lastPulse < PULSE_INTERVAL) return;
-    motion.current.lastPulse = now;
-
-    const { clientX, clientY } = event.nativeEvent;
-    const bounds = getThree().gl.domElement.getBoundingClientRect();
-    const dx = clientX - (bounds.left + bounds.width / 2);
-    const dy = clientY - (bounds.top + bounds.height / 2);
-    emitGridPulse(clientX, clientY, dx || 1, dy);
-  };
-
   const electrodeAt = (event: ThreeEvent<PointerEvent | MouseEvent>) => {
     const index = event.object.userData.electrode;
     return typeof index === "number" ? index : null;
@@ -512,10 +494,7 @@ export default function ElectrodeArray({
         onPointerMove={(event: ThreeEvent<PointerEvent>) => {
           if (!interactive()) return;
           event.stopPropagation();
-          const index = electrodeAt(event);
-          if (index !== null && index !== motion.current.hovered)
-            pulseFrom(event);
-          motion.current.hovered = index;
+          motion.current.hovered = electrodeAt(event);
         }}
         onPointerLeave={() => {
           motion.current.hovered = null;

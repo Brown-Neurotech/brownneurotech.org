@@ -16,7 +16,6 @@ export default function SectionHeading({
   return (
     <Heading
       id={id}
-      data-ambient-quiet
       className={`leading-[1.15] text-balance font-semibold tracking-[-0.025em] text-ink ${
         Heading === "h1"
           ? "text-[32px] lg:text-[40px]"

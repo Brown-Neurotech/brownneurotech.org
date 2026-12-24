@@ -65,10 +65,7 @@ export default function Hero() {
         </div>
 
         <PageContainer className="pointer-events-none relative flex flex-col lg:min-h-[calc(100svh-64px)] lg:justify-center lg:py-24">
-          <div
-            data-ambient-quiet
-            className="pointer-events-auto w-fit max-w-xl"
-          >
+          <div className="pointer-events-auto w-fit max-w-xl">
             <Reveal afterBoot stagger={0.12} y={16}>
               <h1
                 id="hero-heading"

@@ -1,10 +1,6 @@
 /**
- * Shared ambient light for the homepage hero. The electrode-grid background
- * draws these bands and the 3D scene is lit by them, both reading the same
- * clock, so the brain brightens as a band of colour passes behind it.
+ * Slow bands of coloured light that travel across the homepage hero and light the 3D scene.
  */
-
-export type RGB = [number, number, number];
 
 /** Every motion completes a whole number of cycles in this many seconds, so it loops seamlessly. */
 const LOOP = 240;
@@ -13,7 +9,7 @@ const STILL = 40;
 const TAU = Math.PI * 2;
 
 type Band = {
-  color: RGB;
+  color: [number, number, number];
   /** Direction of travel, in radians on screen (x right, y down). */
   angle: number;
   sway: number;

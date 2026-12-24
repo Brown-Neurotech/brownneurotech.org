@@ -14,7 +14,7 @@ const DISTANCE = 100;
 /**
  * Lights the scene with neutral white plus one soft light per ambient band.
  * Each band light shines from the side its band is travelling from, as seen on
- * screen, and brightens as the band passes behind the figure.
+ * screen, and brightens as the band passes the figure.
  */
 export default function AmbientLights({
   reducedMotion,
@@ -28,7 +28,7 @@ export default function AmbientLights({
   const toward = useRef(new THREE.Vector3());
   const canvas = useThree((state) => state.gl.domElement);
 
-  // Where the figure sits in the hero, in the background's coordinates.
+  // Where the figure sits in the hero, in the bands' coordinates.
   useEffect(() => {
     const measure = () => {
       const own = canvas.getBoundingClientRect();
