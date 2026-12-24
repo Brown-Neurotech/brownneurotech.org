@@ -74,10 +74,8 @@ export default function Navbar() {
                   <Link
                     href={href}
                     aria-current={active ? "page" : undefined}
-                    className={`text-sm font-medium underline-offset-[6px] transition-colors hover:text-cobalt ${
-                      active
-                        ? "text-cobalt underline decoration-cobalt"
-                        : "text-ink"
+                    className={`text-sm font-medium transition-colors hover:text-cobalt ${
+                      active ? "text-cobalt" : "text-ink"
                     }`}
                   >
                     {label}
