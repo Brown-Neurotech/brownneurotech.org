@@ -1,4 +1,5 @@
 import { cacheLife } from "next/cache";
+import { readdirSync } from "node:fs";
 import path from "node:path";
 import { getPapers, type Paper } from "./papers";
 import {
@@ -10,9 +11,8 @@ import {
 } from "./yaml-content";
 
 /**
- * The shared event collection in content/events.yaml. Every page that lists events
- * (Events, Reading Group, and later Speaker Series) filters this one list, so an
- * event is never entered twice. Reading group meetings reference papers by id.
+ * Club events in content/events/, one YAML file per event, named by the event's id.
+ * Every page that lists events reads this folder, so an event is never entered twice.
  */
 
 const EVENT_TYPES = {
@@ -52,12 +52,12 @@ export type ClubEvent = {
   image?: { src: string; alt: string };
   /** Highlighted where a page features one event; the events list itself is plain chronology. */
   featured: boolean;
+  /** Reading group only, listed in YAML as paper ids from content/papers/. */
   required: Paper[];
   optional: Paper[];
 };
 
-const FILE = path.join(process.cwd(), "content", "events.yaml");
-const WHERE = "content/events.yaml";
+const EVENTS_DIR = path.join(process.cwd(), "content", "events");
 
 function isEventType(value: string): value is EventType {
   return value in EVENT_TYPES;
@@ -124,10 +124,9 @@ function image(
   return { src, alt: text(value, "alt", `${where} image`) };
 }
 
-function toEvent(value: unknown, where: string, now: Date): ClubEvent {
-  const fields = record(value, where);
-  const id = text(fields, "id", where);
-  const at = `${where} (${id})`;
+function toEvent(file: string, now: Date): ClubEvent {
+  const at = `content/events/${file}`;
+  const fields = record(readYaml(path.join(EVENTS_DIR, file)), at);
   const type = text(fields, "type", at);
   if (!isEventType(type)) {
     throw new ContentError(
@@ -151,7 +150,7 @@ function toEvent(value: unknown, where: string, now: Date): ClubEvent {
   }
 
   return {
-    id,
+    id: path.basename(file, ".yaml"),
     type,
     title: text(fields, "title", at),
     date,
@@ -171,18 +170,9 @@ function toEvent(value: unknown, where: string, now: Date): ClubEvent {
 }
 
 export function loadEvents(now: Date): ClubEvent[] {
-  const events = record(readYaml(FILE) ?? {}, WHERE).events ?? [];
-  if (!Array.isArray(events))
-    throw new ContentError(`${WHERE}: "events" must be a list`);
-  const ids = new Set<string>();
-  return events
-    .map((event, index) => {
-      const parsed = toEvent(event, `${WHERE} #${index + 1}`, now);
-      if (ids.has(parsed.id))
-        throw new ContentError(`${WHERE}: duplicate event id "${parsed.id}"`);
-      ids.add(parsed.id);
-      return parsed;
-    })
+  return readdirSync(EVENTS_DIR)
+    .filter((file) => file.endsWith(".yaml"))
+    .map((file) => toEvent(file, now))
     .sort((a, b) => a.date.localeCompare(b.date));
 }
 
