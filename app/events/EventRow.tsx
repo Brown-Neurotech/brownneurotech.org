@@ -21,7 +21,7 @@ export type EventListing = {
 };
 
 const ROW =
-  "flex items-center gap-4 rounded-xl border border-line p-5 sm:gap-8 sm:p-7";
+  "flex items-center gap-4 rounded-xl border border-line bg-white px-5 py-4 sm:gap-8 sm:px-7 sm:py-5";
 
 /** First day, details, and organizer logo. The whole row links to the event when it has a page. */
 export default function EventRow({ event }: { event: EventListing }) {
@@ -72,7 +72,7 @@ export default function EventRow({ event }: { event: EventListing }) {
         target: "_blank",
         rel: "noreferrer",
       })}
-      className={`${ROW} group transition duration-200 ease-out hover:border-cobalt/35 hover:bg-mist motion-safe:active:scale-[0.995]`}
+      className={`${ROW} group transition duration-200 ease-out hover:border-cobalt/35 hover:bg-mist hover:shadow-xs`}
     >
       {content}
     </Link>
