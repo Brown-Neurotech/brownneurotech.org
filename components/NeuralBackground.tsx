@@ -1,6 +1,6 @@
 "use client";
 
-import { useAmbientPaused, useReducedMotion } from "@/lib/motion";
+import { useReducedMotion } from "@/lib/motion";
 import { useEffect, useRef } from "react";
 import { ambientTime, BANDS, bandStrength, type RGB } from "@/lib/ambient";
 
@@ -9,36 +9,11 @@ const FIELD_STEP = 16;
 /** The ambient drift is slow, so ~30fps is plenty; scrolling redraws every frame. */
 const FRAME_INTERVAL = 33;
 
-type Variant = {
-  /** Fixed to the viewport, drawing the visible part of a page-wide pattern; else fills its parent. */
-  fixed: boolean;
-  dotRest: RGB;
-  dotActive: RGB;
-  /** Peak opacity of the light bands, and the dots' resting opacity. */
-  bandAlpha: number;
-  dotAlpha: number;
-  /** How strongly dots brighten as activity passes, from 0 (not at all) to 1. */
-  response: number;
-};
-
-const VARIANTS = {
-  page: {
-    fixed: true,
-    dotRest: [150, 168, 190],
-    dotActive: [20, 75, 155],
-    bandAlpha: 0.2,
-    dotAlpha: 0.24,
-    response: 1,
-  },
-  footer: {
-    fixed: false,
-    dotRest: [140, 165, 200],
-    dotActive: [160, 190, 225],
-    bandAlpha: 0.12,
-    dotAlpha: 0.1,
-    response: 0.3,
-  },
-} satisfies Record<string, Variant>;
+const DOT_REST: RGB = [150, 168, 190];
+const DOT_ACTIVE: RGB = [20, 75, 155];
+const DOT_ALPHA = 0.24;
+/** Peak opacity of the light bands. */
+const BAND_ALPHA = 0.2;
 /** Strength kept behind `data-ambient-quiet` text, and the distance over which it returns. */
 const QUIET_FLOOR = 0.3;
 const QUIET_FALLOFF = 160;
@@ -68,23 +43,13 @@ export function emitGridPulse(x: number, y: number, dx: number, dy: number) {
  * activity passes, as in a spatial heatmap. Mount it as the first child of the
  * element it should cover.
  *
- * `page` (behind the homepage) is fixed to the viewport and draws the visible
- * part of one page-wide pattern, so it costs the same however long the page is;
- * anything with its own background simply covers it. `footer` fills its parent
- * (which must be positioned) with a quieter version for a dark surface.
+ * Fixed to the viewport, it draws only the visible part of one page-wide pattern, so
+ * it costs the same however long the page is; anything with its own background covers it.
  * Elements in the parent marked `data-ambient-quiet` dim it behind them.
  */
-export default function NeuralBackground({
-  variant = "page",
-}: {
-  variant?: keyof typeof VARIANTS;
-}) {
+export default function NeuralBackground() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const reducedMotion = useReducedMotion();
-  const paused = useAmbientPaused();
-  const still = reducedMotion || paused;
-  const { fixed, dotRest, dotActive, bandAlpha, dotAlpha, response }: Variant =
-    VARIANTS[variant];
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -95,13 +60,11 @@ export default function NeuralBackground({
     if (!canvas || !root || !ctx || !fieldCtx) return;
 
     // Everything below is in page coordinates: pixels from the root's top-left.
-    // The offset maps them onto the canvas, which is the viewport or the root.
+    // The root's position maps them onto the canvas, which is the viewport.
     let viewWidth = 0;
     let viewHeight = 0;
     let rootLeft = 0;
     let rootTop = 0;
-    let offsetX = 0;
-    let offsetY = 0;
     let cols = 0;
     let pageRows = 0;
     let originX = 0;
@@ -123,16 +86,14 @@ export default function NeuralBackground({
       const bounds = root!.getBoundingClientRect();
       rootLeft = bounds.left;
       rootTop = bounds.top;
-      offsetX = fixed ? rootLeft : 0;
-      offsetY = fixed ? rootTop : 0;
       return bounds;
     }
 
     function measure() {
       const bounds = locateRoot();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      viewWidth = fixed ? window.innerWidth : bounds.width;
-      viewHeight = fixed ? window.innerHeight : bounds.height;
+      viewWidth = window.innerWidth;
+      viewHeight = window.innerHeight;
       canvas!.width = Math.round(viewWidth * dpr);
       canvas!.height = Math.round(viewHeight * dpr);
       ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -184,7 +145,7 @@ export default function NeuralBackground({
     function drawField(t: number, viewTop: number) {
       const data = fieldImage.data;
       const w = fieldCanvas.width;
-      const startX = -offsetX - FIELD_STEP;
+      const startX = -rootLeft - FIELD_STEP;
       const startY = Math.floor(viewTop / FIELD_STEP) * FIELD_STEP - FIELD_STEP;
       const color: RGB = [0, 0, 0];
 
@@ -201,7 +162,7 @@ export default function NeuralBackground({
           }
           const i = (gy * w + gx) * 4;
           for (let c = 0; c < 3; c++) data[i + c] = color[c] / (total || 1);
-          data[i + 3] = Math.min(total, 1) * bandAlpha * presence(x, y) * 255;
+          data[i + 3] = Math.min(total, 1) * BAND_ALPHA * presence(x, y) * 255;
         }
       }
 
@@ -210,7 +171,7 @@ export default function NeuralBackground({
       ctx!.imageSmoothingQuality = "high";
       ctx!.drawImage(
         fieldCanvas,
-        offsetX + startX - FIELD_STEP / 2,
+        rootLeft + startX - FIELD_STEP / 2,
         startY - viewTop - FIELD_STEP / 2,
         w * FIELD_STEP,
         fieldCanvas.height * FIELD_STEP,
@@ -242,7 +203,7 @@ export default function NeuralBackground({
     }
 
     function drawDots(now: number, t: number, dt: number, viewTop: number) {
-      const approach = still ? 1 : 1 - Math.exp(-dt * 10);
+      const approach = reducedMotion ? 1 : 1 - Math.exp(-dt * 10);
       const px = pointer ? pointer.x - rootLeft : -1e4;
       const py = pointer ? pointer.y - rootTop : -1e4;
       const firstRow = Math.max(0, Math.floor(viewTop / DOT_SPACING));
@@ -266,20 +227,28 @@ export default function NeuralBackground({
             hover[i] * 0.7 + (waves.length ? waveAt(x, y, now) : 0),
             1,
           );
-          const level =
-            Math.min(ambient * 0.55 + evoked * Math.max(p, 0.35), 1) * response;
+          const level = Math.min(
+            ambient * 0.55 + evoked * Math.max(p, 0.35),
+            1,
+          );
 
-          const r = dotRest[0] + (dotActive[0] - dotRest[0]) * level;
-          const g = dotRest[1] + (dotActive[1] - dotRest[1]) * level;
-          const b = dotRest[2] + (dotActive[2] - dotRest[2]) * level;
+          const r = DOT_REST[0] + (DOT_ACTIVE[0] - DOT_REST[0]) * level;
+          const g = DOT_REST[1] + (DOT_ACTIVE[1] - DOT_REST[1]) * level;
+          const b = DOT_REST[2] + (DOT_ACTIVE[2] - DOT_REST[2]) * level;
           const alpha = Math.min(
-            dotAlpha * Math.max(p, 0.5) + dotAlpha * 2 * level,
+            DOT_ALPHA * Math.max(p, 0.5) + DOT_ALPHA * 2 * level,
             1,
           );
 
           ctx!.fillStyle = `rgba(${r | 0},${g | 0},${b | 0},${alpha})`;
           ctx!.beginPath();
-          ctx!.arc(offsetX + x, y - viewTop, 1.1 + 1.1 * level, 0, Math.PI * 2);
+          ctx!.arc(
+            rootLeft + x,
+            y - viewTop,
+            1.1 + 1.1 * level,
+            0,
+            Math.PI * 2,
+          );
           ctx!.fill();
         }
       }
@@ -290,7 +259,7 @@ export default function NeuralBackground({
       while (waves.length && now - waves[0].born > WAVE_LIFE * 1000)
         waves.shift();
       locateRoot();
-      const viewTop = -offsetY;
+      const viewTop = -rootTop;
       ctx!.clearRect(0, 0, viewWidth, viewHeight);
       drawField(t, viewTop);
       drawDots(now, t, dt, viewTop);
@@ -305,7 +274,7 @@ export default function NeuralBackground({
     }
 
     function startLoop() {
-      if (still || frame || !visible) return;
+      if (reducedMotion || frame || !visible) return;
       lastDraw = performance.now();
       frame = requestAnimationFrame(loop);
     }
@@ -315,10 +284,10 @@ export default function NeuralBackground({
       frame = 0;
     }
 
-    // While still there is no loop, so redraw once per change instead.
+    // With motion reduced there is no loop, so redraw once per change instead.
     let pending = 0;
     function redrawSoon() {
-      if (!still || pending) return;
+      if (!reducedMotion || pending) return;
       pending = requestAnimationFrame(() => {
         pending = 0;
         draw(performance.now(), 0);
@@ -335,12 +304,11 @@ export default function NeuralBackground({
       redrawSoon();
     };
     const onScroll = () => {
-      if (!fixed) return;
       scrolled = true;
       redrawSoon();
     };
     const onPulse = (pulse: Pulse) => {
-      if (still) return;
+      if (reducedMotion) return;
       locateRoot();
       waves.push({
         ...pulse,
@@ -383,22 +351,13 @@ export default function NeuralBackground({
       window.removeEventListener("scroll", onScroll);
       listeners.delete(onPulse);
     };
-  }, [
-    reducedMotion,
-    still,
-    fixed,
-    dotRest,
-    dotActive,
-    bandAlpha,
-    dotAlpha,
-    response,
-  ]);
+  }, [reducedMotion]);
 
   return (
     <canvas
       ref={canvasRef}
       aria-hidden
-      className={`pointer-events-none inset-0 h-full w-full ${fixed ? "fixed -z-10" : "absolute"}`}
+      className="pointer-events-none fixed inset-0 -z-10 h-full w-full"
     />
   );
 }

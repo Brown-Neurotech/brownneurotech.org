@@ -1,5 +1,3 @@
-import { ambientNow } from "./motion";
-
 /**
  * Shared ambient light for the homepage hero. The electrode-grid background
  * draws these bands and the 3D scene is lit by them, both reading the same
@@ -62,7 +60,7 @@ export const BANDS: readonly Band[] = [
 
 /** Seconds into the loop, on the page's shared clock. */
 export function ambientTime(reducedMotion: boolean) {
-  return reducedMotion ? STILL : (ambientNow() / 1000) % LOOP;
+  return reducedMotion ? STILL : (performance.now() / 1000) % LOOP;
 }
 
 export function bandAngle(band: Band, t: number) {

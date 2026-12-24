@@ -6,7 +6,7 @@ import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import type * as THREE from "three";
 import { useBootReady } from "@/lib/boot";
 import { gsap, useGSAP } from "@/lib/gsap";
-import { useAmbientPaused, useReducedMotion } from "@/lib/motion";
+import { useReducedMotion } from "@/lib/motion";
 import AmbientLights from "./AmbientLights";
 import Brain from "./Brain";
 import { buildBrain } from "./brain/geometry";
@@ -157,8 +157,6 @@ type ArraySceneProps = {
 
 export default function ArrayScene({ onReady }: ArraySceneProps) {
   const reducedMotion = useReducedMotion();
-  const paused = useAmbientPaused();
-  const still = reducedMotion || paused;
   const booted = useBootReady();
 
   // Thrown while rendering so the hero swaps in its still image.
@@ -196,17 +194,16 @@ export default function ArrayScene({ onReady }: ArraySceneProps) {
   // Any choice the visitor makes with the toggle cancels the rest.
   useGSAP(
     () => {
-      if (!booted || !loaded || still) return;
+      if (!booted || !loaded || reducedMotion) return;
       gsap.delayedCall(INTRO_HOLD, () => {
-        if (!chosen.current)
-          setView((current) => (current === "brain" ? "assembled" : current));
+        if (!chosen.current) setView("assembled");
       });
       // Then, once it has turned over, pull the layers apart.
       gsap.delayedCall(INTRO_HOLD + DIVE_DURATION + EXPLODE_HOLD, () => {
         if (!chosen.current) setView("exploded");
       });
     },
-    { dependencies: [booted, loaded, still], revertOnUpdate: true },
+    { dependencies: [booted, loaded, reducedMotion] },
   );
 
   useGSAP(
@@ -265,7 +262,6 @@ export default function ArrayScene({ onReady }: ArraySceneProps) {
                     selected={selected}
                     onSelect={setSelected}
                     reducedMotion={reducedMotion}
-                    still={still}
                     stage={stage}
                     labels={layerLabels}
                     onReady={() => {
@@ -293,11 +289,7 @@ export default function ArrayScene({ onReady }: ArraySceneProps) {
         </Canvas>
 
         <LayerLabels ref={layerLabels} />
-        <SiteMarker
-          ref={marker}
-          visible={loaded && view === "brain"}
-          still={still}
-        />
+        <SiteMarker ref={marker} visible={loaded && view === "brain"} />
       </div>
 
       <figcaption className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 px-gutter pt-3 pb-6 lg:pl-0">

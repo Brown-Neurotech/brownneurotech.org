@@ -104,21 +104,9 @@ test("the hero falls back to a still image without WebGL", async ({ page }) => {
   await expect(page.locator("h1")).toBeVisible();
 });
 
-test("the loading screen clears and motion can be paused", async ({ page }) => {
+test("the loading screen clears", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator(".boot-loader")).toHaveCount(0, {
     timeout: 15_000,
   });
-  await page.getByRole("button", { name: "Pause motion" }).click();
-  await expect(
-    page.getByRole("button", { name: "Resume motion" }),
-  ).toBeVisible();
-
-  const background = page.locator("[data-ambient-root] > canvas");
-  const pixels = () =>
-    background.evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL());
-  await page.waitForTimeout(500);
-  const before = await pixels();
-  await page.waitForTimeout(500);
-  expect(await pixels()).toBe(before);
 });

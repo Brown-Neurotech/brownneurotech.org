@@ -7,8 +7,6 @@ import type { Stage } from "./stage";
 
 type SiteMarkerProps = {
   visible: boolean;
-  /** Stops the pulse. */
-  still: boolean;
   ref: React.Ref<HTMLDivElement>;
 };
 
@@ -16,7 +14,7 @@ type SiteMarkerProps = {
  * Pulsing ring and caption over the implant site. Plain DOM laid over the canvas
  * (position it in a container that covers the canvas); <SiteTracker> moves it.
  */
-export default function SiteMarker({ visible, still, ref }: SiteMarkerProps) {
+export default function SiteMarker({ visible, ref }: SiteMarkerProps) {
   return (
     <div
       ref={ref}
@@ -25,9 +23,7 @@ export default function SiteMarker({ visible, still, ref }: SiteMarkerProps) {
         visible ? "opacity-100" : "opacity-0"
       }`}
     >
-      <span
-        className={`absolute -top-4 -left-4 size-8 rounded-full border border-signal ${still ? "" : "animate-site-ping"}`}
-      />
+      <span className="absolute -top-4 -left-4 size-8 rounded-full border border-signal motion-safe:animate-site-ping" />
       <span className="absolute -top-[3px] -left-[3px] size-[6px] rounded-full bg-signal" />
       <span className="absolute top-0 left-6 h-px w-10 bg-cobalt" />
       <span className="absolute -top-[13px] left-[68px] border border-cobalt-mid bg-white/90 px-2 py-1 font-mono text-[11px] whitespace-nowrap text-cobalt tracking-wider">

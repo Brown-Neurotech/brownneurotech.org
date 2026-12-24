@@ -115,8 +115,6 @@ type ElectrodeArrayProps = {
   selected: number | null;
   onSelect: (index: number | null) => void;
   reducedMotion: boolean;
-  /** Stops the simulated spiking. */
-  still: boolean;
   /** Camera state shared with the rest of the scene (brain, zoom, pan). */
   stage: React.RefObject<Stage>;
   /** Called once the model has loaded and is in the scene. */
@@ -322,7 +320,6 @@ export default function ElectrodeArray({
   selected,
   onSelect,
   reducedMotion,
-  still,
   stage,
   onReady,
   labels,
@@ -395,7 +392,7 @@ export default function ElectrodeArray({
         14,
       );
 
-      if (still) {
+      if (reducedMotion) {
         m.activity[i] = 0;
       } else {
         if (m.nextSpike[i] < 0) m.nextSpike[i] = t + Math.random() * 12;
