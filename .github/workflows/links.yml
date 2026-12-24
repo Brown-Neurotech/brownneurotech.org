@@ -1,0 +1,34 @@
+name: Links
+
+on:
+  schedule:
+    - cron: "0 14 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      # Checks the built pages, so links assembled from YAML are covered. Publishers
+      # often answer automated requests with 403 or 429; those count as reachable.
+      - uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          args: >-
+            --no-progress --scheme https --exclude '^https://brownneurotech\.org'
+            --max-retries 4 --retry-wait-time 10 --timeout 30
+            --accept '200..=299,403,429'
+            '.next/server/app/**/*.html'
+          fail: true

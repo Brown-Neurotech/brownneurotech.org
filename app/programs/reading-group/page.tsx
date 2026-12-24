@@ -1,15 +1,17 @@
 import type { Metadata } from "next";
-import PageContainer from "@/components/layout/PageContainer";
-import CitationList from "@/components/sections/programs/CitationList";
-import PageHeader from "@/components/ui/PageHeader";
-import { READING_GROUP } from "@/lib/content";
+import PageContainer from "@/components/PageContainer";
+import CitationList from "./CitationList";
+import PageHeader from "@/components/PageHeader";
 import { getFoundationalReading } from "@/lib/papers";
 import { getEventSchedule, type ClubEvent } from "@/lib/events";
-import CasedText from "@/components/ui/CasedText";
+import CasedText from "@/components/CasedText";
+
+const INTRO =
+  "Our student-led reading group explores foundational and emerging research in neurotechnology and brain-computer interfaces.";
 
 export const metadata: Metadata = {
   title: "Reading Group",
-  description: READING_GROUP.intro,
+  description: INTRO,
 };
 
 const SECTION_HEADING =
@@ -105,10 +107,10 @@ export default async function ReadingGroupPage() {
 
   return (
     <>
-      <PageHeader id="reading-group" title="Reading Group" />
+      <PageHeader title="Reading Group" />
       <PageContainer className="pt-14 pb-20 md:pt-16 md:pb-24 lg:pt-20 lg:pb-28">
         <div className="max-w-[960px] space-y-16 md:space-y-20">
-          <p className="max-w-3xl text-lead text-ink">{READING_GROUP.intro}</p>
+          <p className="max-w-3xl text-lead text-ink">{INTRO}</p>
 
           {upcoming && <UpcomingDiscussion meeting={upcoming} />}
 
@@ -117,7 +119,8 @@ export default async function ReadingGroupPage() {
               Foundational Reading List
             </h2>
             <p className="mt-3 text-body text-ink-soft">
-              {READING_GROUP.foundational}
+              Selected research papers covering the foundations and major
+              developments in neurotechnology.
             </p>
             <div className="mt-10 space-y-10">
               {categories.map((category) => (

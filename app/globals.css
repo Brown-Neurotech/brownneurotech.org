@@ -3,12 +3,6 @@
 @theme inline {
   --font-sans: var(--font-manrope);
   --font-mono: var(--font-geist-mono);
-  --font-display: var(--font-manrope);
-}
-
-/* Headings: the body face, set medium and tight. */
-@utility font-display {
-  font-weight: 500;
 }
 
 /*
@@ -39,33 +33,22 @@
   }
 }
 
-/*
- * The shared layout grid: one column on small screens, twelve from `lg`, with a
- * 24px gutter. Place children with `lg:col-span-*` and `lg:col-start-*`.
- */
-@utility page-grid {
-  display: grid;
-  gap: 1.5rem;
-  @variant lg {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-  }
-}
-
 /* Palette: paper, ink, and one cobalt. `signal` is reserved for live/active states. */
 @theme {
   --color-paper: #fcfdff;
   --color-mist: #f1f6fc;
   --color-ink: #15191f;
   --color-ink-soft: #414c58;
-  --color-ink-faint: #7b8794;
+  --color-ink-faint: #626e7a;
   --color-rule: #dce4ee;
+  --color-line: rgb(21 25 31 / 0.08);
   --color-cobalt: #144b9b;
-  --color-cobalt-soft: #8db9e8;
+  --color-cobalt-mid: #346dae;
   --color-signal: #0755e9;
   --color-navy: #0c1726;
 }
 
-/* Secondary accents: pastel surfaces, one per program. Their darker inks live in components/illustrations/tones.ts. */
+/* Secondary accents: pastel surfaces, one per program. Their darker inks live in app/(home)/illustrations.tsx. */
 @theme {
   --color-periwinkle: #dce6fa;
   --color-seafoam: #d9ebe5;
@@ -73,21 +56,15 @@
 }
 
 /*
- * Type scale: `text-hero`, `text-section`, `text-lead`, `text-subheading`,
- * `text-body`, `text-link`, `text-caption`. Each sets size, line height, tracking,
- * and weight, scaling fluidly between 375px and 1280px viewports. Don't combine
- * with `font-display`: its fixed weight of 500 would override these weights.
+ * Type scale: `text-hero`, `text-lead`, `text-subheading`,
+ * `text-body`, `text-caption`. Each sets size, line height, tracking,
+ * and weight, scaling fluidly between 375px and 1280px viewports.
  */
 @theme {
   --text-hero: clamp(2.75rem, 2.025rem + 3.09vw, 4.5rem);
   --text-hero--line-height: 1.04;
   --text-hero--letter-spacing: -0.045em;
   --text-hero--font-weight: 700;
-
-  --text-section: clamp(2.25rem, 1.94rem + 1.33vw, 3rem);
-  --text-section--line-height: 1.12;
-  --text-section--letter-spacing: -0.03em;
-  --text-section--font-weight: 700;
 
   --text-lead: clamp(1.3125rem, 1.18rem + 0.55vw, 1.625rem);
   --text-lead--line-height: 1.45;
@@ -103,10 +80,6 @@
   --text-body--line-height: 1.55;
   --text-body--font-weight: 400;
 
-  --text-link: clamp(1rem, 0.95rem + 0.22vw, 1.125rem);
-  --text-link--line-height: 1.5;
-  --text-link--font-weight: 600;
-
   --text-caption: clamp(0.8125rem, 0.79rem + 0.11vw, 0.875rem);
   --text-caption--line-height: 1.45;
   --text-caption--font-weight: 400;
@@ -115,8 +88,7 @@
 /* Decorative SVG animations. Draw-on paths need pathLength={1} and stroke-dasharray 1. */
 @theme {
   --animate-trace-draw: trace-draw 1.4s cubic-bezier(0.65, 0, 0.35, 1) both;
-  --animate-dash-flow: dash-flow 0.6s linear infinite;
-  --animate-site-ping: site-ping 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  --animate-site-ping: site-ping 2.4s var(--ease-glide) infinite;
 
   @keyframes trace-draw {
     from {
@@ -124,12 +96,6 @@
     }
     to {
       stroke-dashoffset: 0;
-    }
-  }
-
-  @keyframes dash-flow {
-    to {
-      stroke-dashoffset: -7;
     }
   }
 
@@ -142,6 +108,28 @@
       transform: scale(1.9);
       opacity: 0;
     }
+  }
+}
+
+/* Interaction defaults: a bare `transition-*` class uses this duration. */
+@theme {
+  --default-transition-duration: 200ms;
+  --ease-glide: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-cobalt);
+    outline-offset: 3px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after,
+  ::details-content {
+    transition: none !important;
   }
 }
 

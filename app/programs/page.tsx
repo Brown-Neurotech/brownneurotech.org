@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import PageContainer from "@/components/layout/PageContainer";
-import PageHeader from "@/components/ui/PageHeader";
-import { PROGRAMS_OVERVIEW } from "@/lib/content";
-import CasedText from "@/components/ui/CasedText";
+import PageContainer from "@/components/PageContainer";
+import PageHeader from "@/components/PageHeader";
 
 export const metadata: Metadata = {
   title: "Programs",
@@ -11,16 +9,41 @@ export const metadata: Metadata = {
     "Brown Neurotech's workshops, reading group, and project teams: hands-on learning, research discussions, and collaborative projects in neurotechnology.",
 };
 
+const PROGRAMS = [
+  {
+    id: "workshops",
+    title: "Workshops",
+    href: "/programs/workshops",
+    summary:
+      "Develop practical skills in neural signal acquisition, signal processing, and brain-computer interfaces through hands-on exercises with hardware and software.",
+  },
+  {
+    id: "reading",
+    title: "Reading Group",
+    href: "/programs/reading-group",
+    summary:
+      "Explore foundational and emerging research in neurotechnology through student-led discussions.",
+  },
+  {
+    id: "projects",
+    title: "Project Teams",
+    href: "/programs/projects",
+    summary:
+      "Collaborate on semester-long software and hardware projects in neurotechnology.",
+  },
+];
+
 export default function ProgramsPage() {
   return (
     <>
-      <PageHeader id="programs" title="Programs" />
+      <PageHeader title="Programs" />
       <PageContainer className="pt-14 pb-20 md:pt-16 md:pb-24 lg:pt-20 lg:pb-28">
         <p className="max-w-3xl text-lead text-ink">
-          {PROGRAMS_OVERVIEW.intro}
+          Explore neurotechnology through hands-on learning, research
+          discussions, and collaborative projects.
         </p>
         <ol className="mt-12 border-t border-rule md:mt-14">
-          {PROGRAMS_OVERVIEW.programs.map((program, index) => (
+          {PROGRAMS.map((program, index) => (
             <li
               key={program.id}
               id={program.id}
@@ -32,13 +55,13 @@ export default function ProgramsPage() {
                 </span>
                 <Link
                   href={program.href}
-                  className="underline-offset-4 transition-colors duration-200 hover:text-cobalt hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cobalt motion-reduce:transition-none"
+                  className="underline-offset-4 transition-colors hover:text-cobalt hover:underline"
                 >
                   {program.title}
                 </Link>
               </h2>
               <p className="max-w-2xl text-body text-ink-soft">
-                <CasedText>{program.summary}</CasedText>
+                {program.summary}
               </p>
             </li>
           ))}

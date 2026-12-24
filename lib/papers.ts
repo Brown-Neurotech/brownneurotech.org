@@ -1,6 +1,12 @@
-import { readFileSync, readdirSync } from "node:fs";
+import { readdirSync } from "node:fs";
 import path from "node:path";
-import { parse } from "yaml";
+import {
+  ContentError,
+  optionalText,
+  readYaml,
+  record,
+  text,
+} from "./yaml-content";
 
 /**
  * Shared paper collection in content/papers/, one YAML file per research category,
@@ -12,7 +18,7 @@ import { parse } from "yaml";
  * openAccessUrl? (preferred for the link), foundational.
  */
 
-export const PAPER_CATEGORIES = [
+const PAPER_CATEGORIES = [
   { id: "foundations", title: "Foundations and Reviews" },
   { id: "decoding", title: "Neural Decoding and Machine Learning" },
   { id: "motor", title: "Motor Brain-Computer Interfaces" },
@@ -22,7 +28,7 @@ export const PAPER_CATEGORIES = [
   { id: "noninvasive", title: "Noninvasive Brain-Computer Interfaces" },
 ] as const;
 
-export type PaperCategoryId = (typeof PAPER_CATEGORIES)[number]["id"];
+type PaperCategoryId = (typeof PAPER_CATEGORIES)[number]["id"];
 
 export type Paper = {
   id: string;
@@ -44,54 +50,40 @@ export type Paper = {
 
 const PAPERS_DIR = path.join(process.cwd(), "content", "papers");
 
-export class ContentError extends Error {}
-
-type Fields = Record<string, unknown>;
-
-export function readYaml(file: string): unknown {
-  return parse(readFileSync(file, "utf8"));
-}
-
-export function record(value: unknown, where: string): Fields {
-  if (typeof value !== "object" || value === null || Array.isArray(value)) {
-    throw new ContentError(`${where}: expected a mapping of fields`);
-  }
-  return value as Fields;
-}
-
-export function text(fields: Fields, key: string, where: string): string {
-  const value = fields[key];
-  if (typeof value === "number") return String(value);
-  if (typeof value === "string" && value.trim()) return value.trim();
-  throw new ContentError(`${where}: "${key}" is required`);
-}
-
-export function optionalText(fields: Fields, key: string, where: string): string | undefined {
-  return fields[key] === undefined ? undefined : text(fields, key, where);
-}
-
 function isCategory(id: string): id is PaperCategoryId {
   return PAPER_CATEGORIES.some((category) => category.id === id);
 }
 
-function toPaper(value: unknown, category: PaperCategoryId, where: string): Paper {
+function toPaper(
+  value: unknown,
+  category: PaperCategoryId,
+  where: string,
+): Paper {
   const fields = record(value, where);
   const id = text(fields, "id", where);
   const at = `${where} (${id})`;
 
   const authors = fields.authors;
-  if (!Array.isArray(authors) || authors.length === 0 || !authors.every((a) => typeof a === "string")) {
-    throw new ContentError(`${at}: "authors" must be a non-empty list of names`);
+  if (
+    !Array.isArray(authors) ||
+    authors.length === 0 ||
+    !authors.every((a) => typeof a === "string")
+  ) {
+    throw new ContentError(
+      `${at}: "authors" must be a non-empty list of names`,
+    );
   }
   const year = fields.year;
   if (typeof year !== "number" || !Number.isInteger(year)) {
     throw new ContentError(`${at}: "year" must be a whole number`);
   }
   const doi = text(fields, "doi", at);
-  if (!doi.startsWith("10.")) throw new ContentError(`${at}: "doi" must start with "10."`);
+  if (!doi.startsWith("10."))
+    throw new ContentError(`${at}: "doi" must start with "10."`);
   const pages = optionalText(fields, "pages", at);
   const article = optionalText(fields, "article", at);
-  if (!pages && !article) throw new ContentError(`${at}: give "pages" or "article"`);
+  if (!pages && !article)
+    throw new ContentError(`${at}: give "pages" or "article"`);
   if (typeof fields.foundational !== "boolean") {
     throw new ContentError(`${at}: "foundational" must be true or false`);
   }
@@ -116,16 +108,21 @@ function toPaper(value: unknown, category: PaperCategoryId, where: string): Pape
 
 function loadPapers() {
   const papers = new Map<string, Paper>();
-  for (const file of readdirSync(PAPERS_DIR).filter((name) => name.endsWith(".yaml"))) {
+  for (const file of readdirSync(PAPERS_DIR).filter((name) =>
+    name.endsWith(".yaml"),
+  )) {
     const category = path.basename(file, ".yaml");
     const where = `content/papers/${file}`;
-    if (!isCategory(category)) throw new ContentError(`${where}: unknown category "${category}"`);
+    if (!isCategory(category))
+      throw new ContentError(`${where}: unknown category "${category}"`);
 
     const entries = readYaml(path.join(PAPERS_DIR, file));
-    if (!Array.isArray(entries)) throw new ContentError(`${where}: expected a list of papers`);
+    if (!Array.isArray(entries))
+      throw new ContentError(`${where}: expected a list of papers`);
     entries.forEach((entry, index) => {
       const paper = toPaper(entry, category, `${where} #${index + 1}`);
-      if (papers.has(paper.id)) throw new ContentError(`${where}: duplicate paper id "${paper.id}"`);
+      if (papers.has(paper.id))
+        throw new ContentError(`${where}: duplicate paper id "${paper.id}"`);
       papers.set(paper.id, paper);
     });
   }
@@ -141,7 +138,9 @@ export function getPapers() {
 
 /** Foundational papers grouped by category, each sorted oldest first. */
 export function getFoundationalReading() {
-  const papers = [...getPapers().values()].filter((paper) => paper.foundational);
+  const papers = [...getPapers().values()].filter(
+    (paper) => paper.foundational,
+  );
   return PAPER_CATEGORIES.map((category) => ({
     ...category,
     papers: papers
