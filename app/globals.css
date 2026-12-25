@@ -56,7 +56,7 @@
   --color-haze-frost: #f3f7fc;
   --color-haze-ice: #e9f1fa;
   --color-haze-pale: rgb(212 228 245 / 0.42);
-  --color-electrode: rgb(90 125 170 / 0.22);
+  --color-electrode: rgb(90 125 170 / 0.45);
 }
 
 /* Secondary accents: pastel surfaces, one per program. Their darker inks live in components/illustrations.tsx. */
@@ -174,8 +174,8 @@ body::after {
   inset: 0;
   background: radial-gradient(
       circle,
-      var(--color-electrode) 1px,
-      transparent 1.5px
+      var(--color-electrode) 1.25px,
+      transparent 1.75px
     )
     center / 38px 38px;
   mask-image: radial-gradient(

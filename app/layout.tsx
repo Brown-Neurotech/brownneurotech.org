@@ -16,9 +16,9 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-const NAME = "Brown Neurotech";
+const NAME = "brown neurotech";
 const DESCRIPTION =
-  "Brown Neurotech is a student-run organization exploring neurotechnology and brain-computer interfaces through hands-on projects, workshops, and conversations with the people building the field.";
+  "brown neurotech is a student-run organization exploring neurotechnology and brain-computer interfaces through hands-on projects, workshops, and conversations with the people building the field.";
 
 export const metadata: Metadata = {
   title: { default: NAME, template: `%s · ${NAME}` },

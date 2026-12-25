@@ -69,19 +69,22 @@ export default function Hero() {
             <Reveal afterBoot stagger={0.12} y={16}>
               <h1
                 id="hero-heading"
-                className="text-[52px] leading-[0.98] font-semibold tracking-[-0.045em] text-ink normal-case md:text-7xl xl:text-[84px]"
+                className="text-[clamp(1.75rem,8.4vw,4rem)] leading-[1.08] font-bold tracking-[-0.045em] whitespace-nowrap text-ink lg:text-[clamp(2.75rem,4.3vw,4.5rem)]"
               >
-                Brown
+                Learn neurotech.
                 <br />
-                Neurotech
+                Explore the brain.
+                <br />
+                Build new interfaces.
               </h1>
               <p className="mt-6 max-w-md text-lg leading-relaxed text-ink-soft md:mt-8">
-                A student-led community exploring neurotechnology and
-                brain-computer interfaces through hands-on projects and
-                collaborative learning.
+                A student-led community at{" "}
+                <span className="normal-case">Brown</span> bringing together
+                neuroscience, engineering, and computer science through hands-on
+                projects and research.
               </p>
               <ButtonLink href="/join" className="mt-8">
-                Join the interest list
+                Get involved
               </ButtonLink>
             </Reveal>
           </div>
