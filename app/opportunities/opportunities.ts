@@ -4,7 +4,6 @@ const RAW = "https://raw.githubusercontent.com/heewonseo7/neurotech-jobs/main";
 export const FEED_URL = `${RAW}/data/opportunities.json`;
 
 export const CATEGORIES = [
-  ["all", "All"],
   ["intern", "Internships"],
   ["entry", "Entry-level"],
   ["experienced", "Experienced"],
@@ -25,7 +24,7 @@ export type Opportunity = {
   url: string;
   location: string;
   kind: Kind;
-  category: Exclude<Category, "all">;
+  category: Category;
   level: string;
   track: string;
   flags: string[];
@@ -35,8 +34,6 @@ export type Opportunity = {
   status: string;
   sourceStatus: string;
   logo: string | null;
-  keywordText: string;
-  locationText: string;
 };
 
 export type OpportunityFeed = {
@@ -148,10 +145,6 @@ export function parseOpportunityFeed(value: unknown): OpportunityFeed {
       status,
       sourceStatus: text(row.source_status),
       logo: logoUrl(host, domains, assets),
-      keywordText: [title, host, location, track, level, kind, status, ...flags]
-        .join(" ")
-        .toLowerCase(),
-      locationText: [location, ...flags].join(" ").toLowerCase(),
     });
   }
   if (feed.listings.length && !listings.length)
@@ -217,24 +210,32 @@ export function typeLabel(row: Opportunity) {
 export function dateDetails(row: Opportunity, updated: string) {
   if (row.kind === "job")
     return {
-      value: formatDate(row.posted) || "Not specified",
+      label: !row.posted && row.firstSeen ? "First seen" : "Posted",
+      value: formatDate(row.posted || row.firstSeen) || "Not specified",
       detail: ["error", "empty_pending"].includes(row.sourceStatus)
         ? "Source check pending"
         : "",
     };
   if (row.kind === "reu")
-    return { value: "Check program site", detail: "Funding record" };
+    return {
+      label: "Applications",
+      value: "Check program site",
+      detail: "Funding record",
+    };
   if (deadlinePassed(row, updated))
     return {
+      label: "Deadline",
       value: formatDate(row.deadline) || "Deadline passed",
       detail: "Past deadline; check site",
     };
   if (!row.deadline)
     return {
+      label: "Applications",
       value: "Check program site",
       detail: row.status === "Check website" ? "" : row.status,
     };
   return {
+    label: "Deadline",
     value: formatDate(row.deadline),
     detail: row.status === "Deadline listed" ? "" : row.status,
   };
