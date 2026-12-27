@@ -11,6 +11,7 @@ const NAV_ITEMS = [
   { label: "team", href: "/team" },
   { label: "projects", href: "/programs/projects" },
   { label: "events", href: "/events" },
+  { label: "opportunities", href: "/opportunities" },
   { label: "join", href: "/join" },
 ];
 
@@ -66,7 +67,7 @@ export default function Navbar() {
             />
           </Link>
 
-          <ul className="hidden items-center gap-8 md:flex">
+          <ul className="hidden items-center gap-4 md:flex lg:gap-8">
             {NAV_ITEMS.map(({ label, href }) => {
               const active = isActivePath(pathname, href);
               return (
