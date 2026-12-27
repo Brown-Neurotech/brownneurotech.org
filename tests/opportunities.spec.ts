@@ -100,21 +100,33 @@ test("opportunities use the live feed and support filtering and pagination", asy
   await expect(page.getByRole("article")).toHaveCount(7);
   await page.getByRole("button", { name: "Previous", exact: true }).click();
   await expect(page.getByRole("article")).toHaveCount(30);
-  await page.getByRole("tab", { name: "Internships 1" }).click();
+  await expect(page.getByRole("searchbox")).toHaveCount(0);
+  await page.getByRole("checkbox", { name: "Internships 1" }).check();
   await expect(page.getByRole("status")).toHaveText("1 listing");
   await expect(
     page.getByRole("link", { name: "ML Research Intern" }),
   ).toBeVisible();
-  await page.getByLabel("Location", { exact: true }).fill("Boston");
-  await expect(page.getByText("No matching listings.")).toBeVisible();
-  await page.getByRole("button", { name: "Clear filters" }).click();
-  await page.getByLabel("Keyword").fill("summer training");
+  await page.getByRole("checkbox", { name: "Summer research 1" }).check();
+  await expect(page.getByRole("status")).toHaveText("2 listings");
   await expect(
     page.getByRole("link", { name: "Summer Research Training Program" }),
   ).toBeVisible();
-  await expect(page.getByText("Feb 1, 2027")).toBeVisible();
+  const summer = page
+    .getByRole("article")
+    .filter({ hasText: "Summer Research Training Program" });
+  await expect(summer.getByText("Feb 1, 2027")).toBeVisible();
+  await expect(summer.getByText("Deadline", { exact: true })).toBeVisible();
+  const intern = page
+    .getByRole("article")
+    .filter({ hasText: "ML Research Intern" });
+  await expect(intern.getByText("Posted", { exact: true })).toBeVisible();
+  await page
+    .getByRole("button", { name: "Discipline: All disciplines" })
+    .click();
+  await page.getByRole("option", { name: "Software", exact: true }).click();
+  await expect(page.getByText("No matching listings.")).toBeVisible();
   await page.getByRole("button", { name: "Clear filters" }).click();
-  await page.getByRole("tab", { name: "NSF REU 1" }).click();
+  await page.getByRole("checkbox", { name: "NSF REU 1" }).check();
   await expect(page.getByText("Funding record", { exact: true })).toBeVisible();
   await expect(page.getByRole("status")).toHaveText("1 listing");
   expect(errors).toEqual([]);
@@ -124,11 +136,13 @@ test("opportunities keyboard navigation, custom menus and accessibility", async 
   page,
 }) => {
   await loadFeed(page);
-  const tab = page.getByRole("tab", { name: "All 37" });
-  await tab.focus();
-  await page.keyboard.press("ArrowRight");
-  await expect(page.getByRole("tab", { name: "Internships 1" })).toBeFocused();
+  const internship = page.getByRole("checkbox", { name: "Internships 1" });
+  await internship.focus();
+  await page.keyboard.press("Space");
+  await expect(internship).toBeChecked();
+  await expect(page.getByRole("status")).toHaveText("1 listing");
   await page.getByRole("button", { name: "Clear filters" }).click();
+  await expect(internship).not.toBeChecked();
   const discipline = page.getByRole("button", {
     name: "Discipline: All disciplines",
   });
@@ -185,6 +199,15 @@ test("opportunities stay usable on narrow screens and mobile navigation", async 
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     ).toBe(true);
+    const filterButton = page.getByRole("button", {
+      name: /^Filters(?: \(\d+\))?$/,
+    });
+    if (
+      width < 1024 &&
+      (await filterButton.getAttribute("aria-expanded")) === "false"
+    ) {
+      await filterButton.click();
+    }
     const trigger = page.getByRole("button", {
       name: "Discipline: All disciplines",
     });
@@ -199,12 +222,49 @@ test("opportunities stay usable on narrow screens and mobile navigation", async 
     await page.keyboard.press("Escape");
   }
   await page.setViewportSize({ width: 390, height: 844 });
+  const filterButton = page.getByRole("button", { name: /^Filters$/ });
+  await filterButton.click();
+  await expect(
+    page.getByRole("checkbox", { name: "Internships 1" }),
+  ).toBeHidden();
+  await filterButton.click();
+  await expect(
+    page.getByRole("checkbox", { name: "Internships 1" }),
+  ).toBeVisible();
   await page.getByRole("button", { name: "Menu" }).click();
   await expect(
     page
       .getByRole("navigation", { name: "Main" })
       .getByRole("link", { name: "opportunities" }),
   ).toBeVisible();
+});
+
+test("desktop filter sidebar sticks below the navbar while listings scroll", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await loadFeed(page);
+  const sidebar = page.getByRole("complementary", { name: "Filters" });
+  const header = page.getByText("Role / organization", { exact: true });
+  const firstRole = page.getByRole("article").first().getByRole("heading");
+  const headerTextX = await header.evaluate((element) => {
+    const range = document.createRange();
+    range.selectNodeContents(element);
+    return range.getBoundingClientRect().x;
+  });
+  const roleBox = await firstRole.boundingBox();
+  expect(roleBox).not.toBeNull();
+  expect(Math.abs(headerTextX - roleBox!.x)).toBeLessThan(1);
+  await page.evaluate(() => window.scrollTo(0, 700));
+  await expect.poll(async () => (await sidebar.boundingBox())!.y).toBe(80);
+  const before = (await sidebar.boundingBox())!.y;
+  await page.evaluate(() => window.scrollTo(0, 1200));
+  await expect.poll(async () => (await sidebar.boundingBox())!.y).toBe(before);
+  await page.getByRole("checkbox", { name: "Internships 1" }).check();
+  await expect(page.getByRole("status")).toBeInViewport();
+  await expect(page.getByRole("status")).toHaveText("1 listing");
+  await page.setViewportSize({ width: 1280, height: 500 });
+  await expect(sidebar).toHaveCSS("position", "static");
 });
 
 test("temporary feed errors have a retry and original-board fallback", async ({
