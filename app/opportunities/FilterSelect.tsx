@@ -216,7 +216,7 @@ export default function FilterSelect<T extends string>({
           maxHeight: placement.maxHeight,
           bottom: placement.above ? placement.bottom : undefined,
         }}
-        className={`absolute right-0 z-20 w-max min-w-full max-w-[min(20rem,calc(100vw-48px))] overflow-auto overscroll-contain rounded-lg border border-rule bg-white p-1 shadow-lg outline-none ${placement.above ? "" : "top-full mt-1"}`}
+        className={`absolute left-0 z-20 w-max min-w-full max-w-[min(20rem,calc(100vw-48px))] overflow-auto overscroll-contain rounded-lg border border-rule bg-white p-1 shadow-lg outline-none ${placement.above ? "" : "top-full mt-1"}`}
       >
         {options.map((option, index) => (
           <div
