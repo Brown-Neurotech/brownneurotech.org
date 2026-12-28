@@ -52,7 +52,7 @@ export default function Loader() {
       const panel = root.current;
       if (!panel) return;
 
-      if (shouldSkip()) {
+      if (document.querySelector(".spectrum") || shouldSkip()) {
         finishBoot();
         setDone(true);
         return;

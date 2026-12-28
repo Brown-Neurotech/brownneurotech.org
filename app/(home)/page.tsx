@@ -6,8 +6,7 @@ import WhatWeDo from "./WhatWeDo";
 
 export default function HomePage() {
   return (
-    // Starts behind the transparent navbar. The 3D scene places its lights relative to this element.
-    <div data-ambient-root className="-mt-16">
+    <div className="-mt-[74px] md:-mt-[84px]">
       <Hero />
       <PageContainer className="flex flex-col gap-module pt-stage pb-stage">
         <HomeMission />

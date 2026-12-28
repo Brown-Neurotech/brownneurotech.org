@@ -80,6 +80,7 @@ test.describe("with reduced motion", () => {
 
   test("electrodes can be selected by keyboard", async ({ page }) => {
     await page.goto("/");
+    await page.getByRole("button", { name: "Explore the array" }).click();
     const field = page.getByLabel("Electrode channel");
     await field.focus();
     await field.fill("42");
@@ -87,7 +88,9 @@ test.describe("with reduced motion", () => {
   });
 });
 
-test("the hero falls back to a still image without WebGL", async ({ page }) => {
+test("the cortex works without WebGL and the array viewer falls back to a still image", async ({
+  page,
+}) => {
   await page.addInitScript(() => {
     const getContext = HTMLCanvasElement.prototype.getContext;
     HTMLCanvasElement.prototype.getContext = function (
@@ -98,14 +101,54 @@ test("the hero falls back to a still image without WebGL", async ({ page }) => {
     } as typeof getContext;
   });
   await page.goto("/");
+  await expect(page.locator(".spectrum-marks[data-drawn]")).toBeVisible();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  const button = page.getByRole("button", { name: "Explore the array" });
+  await button.click();
   await expect(
     page.getByAltText(/^Drawing of a 10 by 10 microelectrode array/),
   ).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(button).toBeFocused();
   await expect(page.locator("h1")).toBeVisible();
 });
 
-test("the loading screen clears", async ({ page }) => {
+test("following the hero link after skipping navigation returns to the cortex", async ({
+  page,
+}) => {
   await page.goto("/");
+  await page.waitForSelector(".spectrum-marks[data-drawn]");
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Enter");
+  await expect(page.locator("main")).toBeFocused();
+  await page.locator(".spectrum-copy a").click();
+  await expect(page).toHaveURL(/\/join$/);
+  await expect(page.locator("h1:visible")).toContainText(
+    /join Brown Neurotech/i,
+  );
+  await page.goBack();
+  await expect(page.locator(".spectrum-marks")).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("data-boot", "skip");
+});
+
+test("one cortex intro per tab without a second loading screen", async ({
+  page,
+}) => {
+  const requests: string[] = [];
+  page.on("request", (r) => requests.push(r.url()));
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("data-boot", "cortex");
+  await expect(page.locator("html")).toHaveAttribute("data-boot", "skip");
+  await expect(page.locator("#hero-heading")).toBeVisible();
+  await expect(page.locator(".spectrum button")).toHaveCount(0);
+  expect(requests.some((url) => url.endsWith(".glb"))).toBe(false);
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-boot", "skip");
+  await expect(page.locator(".boot-loader")).toHaveCount(0);
+});
+
+test("the loading screen clears on an interior page", async ({ page }) => {
+  await page.goto("/about");
   await expect(page.locator(".boot-loader")).toHaveCount(0, {
     timeout: 15_000,
   });

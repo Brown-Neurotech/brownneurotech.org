@@ -4,7 +4,6 @@ import { Center, OrbitControls } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import type * as THREE from "three";
-import { useBootReady } from "@/lib/boot";
 import { gsap, useGSAP } from "@/lib/gsap";
 import { useReducedMotion } from "@/lib/motion";
 import AmbientLights from "./AmbientLights";
@@ -16,13 +15,8 @@ import LayerLabels from "./LayerLabels";
 import SiteMarker, { SiteTracker } from "./SiteMarker";
 import { createStage, implantTurn, updateStage, type Stage } from "./stage";
 
-/** Seconds the brain holds before the opening dive to the array. */
-const INTRO_HOLD = 1.6;
 const DIVE_DURATION = 3.6;
 const DIVE_EASE = "power2.inOut";
-/** Seconds the assembled array holds after the dive before it comes apart. */
-const EXPLODE_HOLD = 0.6;
-
 type SceneView = "brain" | "assembled" | "exploded";
 
 const OPTIONS: { label: string; value: SceneView }[] = [
@@ -89,7 +83,7 @@ type ViewToggleProps = {
   onChange: (view: SceneView) => void;
 };
 
-/** Switches the hero scene between scales: whole brain, the array, its layers. */
+/** Switches the model between scales: whole brain, the array, its layers. */
 function ViewToggle({ view, onChange }: ViewToggleProps) {
   return (
     <div
@@ -150,31 +144,22 @@ function hasWebGL() {
   return document.createElement("canvas").getContext("webgl2") !== null;
 }
 
-type ArraySceneProps = {
-  /** Called once the 3D model is on screen. */
-  onReady?: () => void;
-};
-
-export default function ArrayScene({ onReady }: ArraySceneProps) {
+export default function ArrayScene() {
   const reducedMotion = useReducedMotion();
-  const booted = useBootReady();
 
-  // Thrown while rendering so the hero swaps in its still image.
+  // Thrown while rendering so the viewer swaps in its still image.
   const [supported] = useState(hasWebGL);
   if (!supported) throw new Error("WebGL is unavailable");
 
-  const [view, setView] = useState<SceneView>(
-    reducedMotion ? "assembled" : "brain",
-  );
+  const [view, setView] = useState<SceneView>("assembled");
   const [selected, setSelected] = useState<number | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [onScreen, setOnScreen] = useState(true);
   const container = useRef<HTMLDivElement>(null);
-  const chosen = useRef(false);
   const marker = useRef<HTMLDivElement>(null);
   const layerLabels = useRef<HTMLDivElement>(null);
 
-  const stage = useRef<Stage>(createStage(reducedMotion ? 1 : 0));
+  const stage = useRef<Stage>(createStage(1));
   const brain = useMemo(() => buildBrain(), []);
   const placement = useMemo(() => placeBrain(brain), [brain]);
 
@@ -189,22 +174,6 @@ export default function ArrayScene({ onReady }: ArraySceneProps) {
     observer.observe(element);
     return () => observer.disconnect();
   }, []);
-
-  // Opening sequence: hold on the brain, dive to the implant, then explode it.
-  // Any choice the visitor makes with the toggle cancels the rest.
-  useGSAP(
-    () => {
-      if (!booted || !loaded || reducedMotion) return;
-      gsap.delayedCall(INTRO_HOLD, () => {
-        if (!chosen.current) setView("assembled");
-      });
-      // Then, once it has turned over, pull the layers apart.
-      gsap.delayedCall(INTRO_HOLD + DIVE_DURATION + EXPLODE_HOLD, () => {
-        if (!chosen.current) setView("exploded");
-      });
-    },
-    { dependencies: [booted, loaded, reducedMotion] },
-  );
 
   useGSAP(
     () => {
@@ -226,13 +195,16 @@ export default function ArrayScene({ onReady }: ArraySceneProps) {
   );
 
   function choose(next: SceneView) {
-    chosen.current = true;
     if (next === "brain") setSelected(null);
     setView(next);
   }
 
   return (
-    <figure ref={container} className="relative flex h-full w-full flex-col">
+    <figure
+      data-ambient-root
+      ref={container}
+      className="relative flex h-full w-full flex-col"
+    >
       <p className="sr-only">
         Interactive 3D model of a 10 by 10 microelectrode array, shown at three
         scales: implanted in the cortex of a brain, up close, and separated into
@@ -266,7 +238,6 @@ export default function ArrayScene({ onReady }: ArraySceneProps) {
                     labels={layerLabels}
                     onReady={() => {
                       setLoaded(true);
-                      onReady?.();
                     }}
                   />
                 </Center>
@@ -292,7 +263,7 @@ export default function ArrayScene({ onReady }: ArraySceneProps) {
         <SiteMarker ref={marker} visible={loaded && view === "brain"} />
       </div>
 
-      <figcaption className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 px-gutter pt-3 pb-6 lg:pl-0">
+      <figcaption className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 px-5 pt-3 pb-6">
         <ViewToggle view={view} onChange={choose} />
         {zoomedIn && (
           <ElectrodeField selected={selected} onSelect={setSelected} />

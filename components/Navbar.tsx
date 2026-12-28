@@ -27,8 +27,27 @@ function subscribeToScroll(onChange: () => void) {
   return () => window.removeEventListener("scroll", onChange);
 }
 
+// Move focus without creating a hash-only history entry before the next route.
+export function SkipLink() {
+  return (
+    <a
+      href="#main"
+      onClick={(event) => {
+        const main = document.getElementById("main");
+        if (!main) return;
+        event.preventDefault();
+        main.focus();
+      }}
+      className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:rounded-sm focus:bg-cobalt focus:px-4 focus:py-3 focus:text-white"
+    >
+      Skip to content
+    </a>
+  );
+}
+
 export default function Navbar() {
   const pathname = usePathname();
+  const home = pathname === "/";
   const scrolled = useSyncExternalStore(
     subscribeToScroll,
     () => window.scrollY > 0,
@@ -44,9 +63,11 @@ export default function Navbar() {
   return (
     <header
       className={`sticky top-0 z-50 border-b transition-[background-color,border-color] ${
-        scrolled || menuOpen
-          ? "border-rule bg-paper/70 backdrop-blur-md"
-          : "border-transparent bg-transparent"
+        home
+          ? `spectrum-header text-white ${scrolled || menuOpen ? "border-white/10 bg-[#0b0a10]/95 backdrop-blur-md" : "border-transparent"}`
+          : scrolled || menuOpen
+            ? "border-rule bg-paper/70 backdrop-blur-md"
+            : "border-transparent bg-transparent"
       }`}
       onKeyDown={(event) => {
         if (event.key === "Escape" && menuOpen) {
@@ -56,11 +77,14 @@ export default function Navbar() {
       }}
     >
       <nav aria-label="Main">
-        <PageContainer className="flex h-16 items-center justify-between">
+        <PageContainer
+          className={`flex items-center justify-between ${home ? "h-[73px] md:h-[83px]" : "h-16"}`}
+        >
           <Link href="/" onClick={closeMenu}>
             <Image
-              src="/logo.svg"
+              src={home ? "/logo-white.svg" : "/logo.svg"}
               alt="Brown Neurotech"
+              className={home ? "h-auto w-32 md:w-[144px]" : undefined}
               width={113}
               height={32}
               priority

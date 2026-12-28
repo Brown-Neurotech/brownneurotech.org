@@ -221,6 +221,10 @@ textarea {
   html[data-js] [data-reveal] {
     opacity: 0;
   }
+  [data-reveal]:focus-within,
+  [data-reveal] > :focus-within {
+    opacity: 1 !important;
+  }
 }
 
 /*
@@ -232,6 +236,7 @@ textarea {
   animation: boot-failsafe 0.4s linear 12s forwards;
 }
 
+body:has(.spectrum) .boot-loader,
 html[data-boot="skip"] .boot-loader {
   display: none;
 }
