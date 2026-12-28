@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Geist_Mono, Manrope } from "next/font/google";
 import Footer from "@/components/Footer";
-import Navbar from "@/components/Navbar";
+import Navbar, { SkipLink } from "@/components/Navbar";
 import BootScript from "@/components/BootScript";
 import Loader from "@/components/Loader";
 import "./globals.css";
@@ -50,12 +50,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       {/* Column layout keeps the footer at the bottom of the viewport on short pages. */}
       <body className="flex min-h-svh flex-col font-sans lowercase">
-        <a
-          href="#main"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:rounded-sm focus:bg-cobalt focus:px-4 focus:py-3 focus:text-white"
-        >
-          Skip to content
-        </a>
+        <SkipLink />
         <Loader />
         <Navbar />
         <main
