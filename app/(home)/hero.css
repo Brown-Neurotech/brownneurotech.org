@@ -1,0 +1,199 @@
+.spectrum-header {
+  --color-paper: #0b0a10;
+  --color-ink: #fff;
+  --color-cobalt: #86e6ff;
+  --color-rule: rgb(255 255 255 / 0.1);
+}
+@media (min-width: 768px) {
+  .spectrum-header nav a {
+    font-size: clamp(1rem, 1.18vw, 1.125rem);
+    letter-spacing: -0.018em;
+    padding-block: 12px;
+  }
+}
+.spectrum {
+  --night: #0b0a10;
+  --ice: #86e6ff;
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  background: var(--night);
+  color: #f7f8fc;
+}
+.spectrum-layout {
+  display: grid;
+  grid-template-columns: 52% 48%;
+  align-items: center;
+  min-height: 100svh;
+  padding-block: clamp(106px, 8vw, 132px) clamp(58px, 5vw, 96px);
+}
+.spectrum-copy {
+  position: relative;
+  z-index: 1;
+}
+.spectrum-copy h1 {
+  font-size: min(4.35vw, 4.4rem);
+  line-height: 1.095;
+  font-weight: 685;
+  letter-spacing: -0.058em;
+}
+.spectrum-copy h1 span {
+  display: block;
+}
+.spectrum-copy b {
+  font-weight: inherit;
+  color: #a198ff;
+}
+.spectrum-copy span:nth-child(2) b {
+  color: var(--ice);
+}
+.spectrum-copy span:nth-child(3) b {
+  color: #ff8dad;
+}
+.spectrum-copy p {
+  color: #c9cad2;
+  font-size: clamp(1rem, 1.39vw, 1.3125rem);
+  line-height: 1.56;
+  letter-spacing: -0.015em;
+  max-width: min(38ch, 94%);
+  margin: clamp(20px, 2vw, 32px) 0 clamp(24px, 2.45vw, 40px);
+  text-wrap: pretty;
+}
+.spectrum-copy a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding-inline: 26px;
+  min-height: 50px;
+  background: #fafafa;
+  color: var(--night);
+  font-size: 1rem;
+  font-weight: 660;
+  letter-spacing: -0.015em;
+  border-radius: 8px;
+  text-decoration: none;
+  transition: background-color 0.22s;
+}
+.spectrum-copy a:hover {
+  background: #d0f5ff;
+}
+.spectrum-copy a:focus-visible,
+.spectrum-header :focus-visible {
+  outline: 2px solid #86e6ff;
+  outline-offset: 5px;
+}
+.spectrum-art {
+  position: relative;
+  width: 108%;
+  justify-self: center;
+  aspect-ratio: 720/610;
+  touch-action: pan-y pinch-zoom;
+}
+.spectrum-art::before {
+  content: "";
+  position: absolute;
+  width: 260%;
+  aspect-ratio: 1;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  background: center / cover no-repeat url(/images/spectrum.webp);
+  pointer-events: none;
+  mask-image: radial-gradient(ellipse, black 40%, transparent 67%);
+}
+.spectrum-marks {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+html:not([data-boot="cortex"])
+  .spectrum-art:has(+ canvas:not([data-drawn]))::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: center / contain no-repeat url(/images/cortex.webp);
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-boot="cortex"] .spectrum-art::before {
+    opacity: var(--light, 0);
+    transform: translate(calc(-56% + 6% * var(--light, 0)), -50%);
+  }
+  html[data-boot="cortex"]
+    :where(
+      .spectrum-header,
+      .spectrum-copy h1 span,
+      .spectrum-copy p,
+      .spectrum-copy a
+    ) {
+    opacity: 0;
+  }
+  html[data-boot="cortex"][data-formed]
+    :where(
+      .spectrum-header,
+      .spectrum-copy h1 span,
+      .spectrum-copy p,
+      .spectrum-copy a
+    ) {
+    animation: spectrum-arrive 0.62s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  html[data-boot="cortex"][data-formed] .spectrum-copy h1 span:first-child {
+    animation-delay: 0.12s;
+  }
+  html[data-boot="cortex"][data-formed] .spectrum-copy h1 span:nth-child(2) {
+    animation-delay: 0.2s;
+  }
+  html[data-boot="cortex"][data-formed] .spectrum-copy h1 span:nth-child(3) {
+    animation-delay: 0.28s;
+  }
+  html[data-boot="cortex"][data-formed] .spectrum-copy p {
+    animation-delay: 0.39s;
+  }
+  html[data-boot="cortex"][data-formed] .spectrum-copy a {
+    animation-delay: 0.5s;
+  }
+}
+@keyframes spectrum-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (max-width: 767px) {
+  .spectrum-layout {
+    grid-template-columns: 1fr;
+    align-content: center;
+    padding-block: clamp(94px, 13svh, 136px) clamp(28px, 5svh, 58px);
+    row-gap: clamp(22px, 4svh, 48px);
+  }
+  .spectrum-copy {
+    width: min(100%, 520px);
+    justify-self: center;
+  }
+  .spectrum-copy h1 {
+    font-size: min(9.14vw, 3.45rem);
+  }
+  .spectrum-copy p {
+    font-size: clamp(0.96rem, 4.15vw, 1.125rem);
+    line-height: 1.52;
+    max-width: 40ch;
+    margin: 18px 0 23px;
+  }
+  .spectrum-copy a {
+    min-height: 46px;
+    padding-inline: 22px;
+    font-size: 0.95rem;
+  }
+  .spectrum-art {
+    width: min(104%, 440px);
+  }
+  .spectrum-art::before {
+    mask-image: linear-gradient(transparent 21%, black 40%);
+  }
+}
