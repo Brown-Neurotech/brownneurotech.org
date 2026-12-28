@@ -6,6 +6,7 @@ import Reveal from "@/components/Reveal";
 import { Card } from "@/components/Card";
 import SectionHeading, { SECTION_BODY } from "@/components/SectionHeading";
 import { handleTabListKeys } from "@/lib/tabs";
+import ArrayViewer from "../scene/ArrayViewer";
 import ArmOutput from "./ArmOutput";
 import CursorOutput from "./CursorOutput";
 import DecoderNetwork from "./DecoderNetwork";
@@ -147,6 +148,7 @@ export default function SignalPath() {
                   {stage.title}
                 </h3>
                 <p className={`mt-1 ${PANEL_TEXT}`}>{stage.body}</p>
+                {index === 0 && <ArrayViewer />}
               </li>
             ))}
           </ol>
