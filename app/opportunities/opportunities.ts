@@ -226,17 +226,19 @@ export function dateDetails(row: Opportunity, updated: string) {
     return {
       label: "Deadline",
       value: formatDate(row.deadline) || "Deadline passed",
-      detail: "Past deadline; check site",
+      detail: "Past deadline",
     };
   if (!row.deadline)
     return {
       label: "Applications",
       value: "Check program site",
-      detail: row.status === "Check website" ? "" : row.status,
+      detail:
+        row.status === "Check website" ? "" : row.status.replaceAll("; ", ". "),
     };
   return {
     label: "Deadline",
     value: formatDate(row.deadline),
-    detail: row.status === "Deadline listed" ? "" : row.status,
+    detail:
+      row.status === "Deadline listed" ? "" : row.status.replaceAll("; ", ". "),
   };
 }

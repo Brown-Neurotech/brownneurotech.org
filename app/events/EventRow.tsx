@@ -1,80 +1,120 @@
 import Image from "next/image";
 import Link from "next/link";
-import CasedText from "@/components/CasedText";
+import CitationList from "@/components/CitationList";
+import type { ClubEvent } from "@/lib/events";
 
-/** An event, formatted for display. Optional fields are simply left out of the row. */
-export type EventListing = {
-  id: string;
-  title: string;
-  /** e.g. "Feb" */
-  month: string;
-  /** e.g. "19" */
-  dayOfMonth: string;
-  /** e.g. "Friday" */
-  weekday: string;
-  /** e.g. "Feb 19 – 20, 2027" */
-  dateRange: string;
-  location?: string;
-  organizer?: string;
-  url?: string;
-  logo?: string;
-};
+const dates = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  day: "numeric",
+  year: "numeric",
+  timeZone: "UTC",
+});
 
-const ROW =
-  "flex items-center gap-4 rounded-xl border border-line bg-white px-5 py-4 sm:gap-8 sm:px-7 sm:py-5";
-
-/** First day, details, and organizer logo. The whole row links to the event when it has a page. */
-export default function EventRow({ event }: { event: EventListing }) {
-  const meta = [event.dateRange, event.location].filter(Boolean).join(" · ");
-
+export default function EventRow({ event }: { event: ClubEvent }) {
+  const featured = event.featured && event.status !== "past";
+  const date = dates.formatRange(new Date(event.date), new Date(event.endDate));
+  const artwork = featured && (event.cover || event.logo);
+  const layout = featured
+    ? `grid rounded-2xl border border-rule overflow-hidden ${artwork ? "nav:grid-cols-[40%_minmax(0,1fr)] lg:grid-cols-[min(34%,24rem)_minmax(0,1fr)]" : ""}`
+    : "flex flex-wrap items-center justify-between gap-4 border-b border-rule py-5";
   const content = (
     <>
-      <p className="w-16 shrink-0 text-center text-xs text-ink-soft sm:w-20 sm:text-sm">
-        <span className="block font-medium text-cobalt">{event.month}</span>
-        <span className="block text-4xl leading-tight font-semibold tracking-tight text-ink sm:text-5xl">
-          {event.dayOfMonth}
-        </span>
-        <span className="block">{event.weekday}</span>
-      </p>
-      <div className="flex min-w-0 flex-1 flex-col gap-4 sm:flex-row sm:items-center sm:gap-8">
-        <div className="min-w-0 flex-1">
-          <p className="text-sm text-ink-faint">
-            <CasedText>{meta}</CasedText>
-          </p>
-          <h2 className="mt-1 text-lg leading-snug font-semibold wrap-break-word normal-case transition-colors duration-200 ease-out group-hover:text-cobalt sm:text-xl">
-            {event.title}
-          </h2>
-          {event.organizer && (
-            <p className="mt-1 text-[15px] text-ink-soft">
-              by <span className="normal-case">{event.organizer}</span>
-            </p>
-          )}
-        </div>
-        {event.logo && (
+      {artwork && (
+        <div className="relative grid aspect-[16/10] place-items-center overflow-hidden bg-mist nav:aspect-auto nav:min-h-64">
           <Image
-            src={event.logo}
+            src={artwork}
             alt=""
-            width={140}
-            height={64}
-            className="h-8 w-28 shrink-0 object-contain object-left sm:h-16 sm:w-35 sm:object-right"
+            fill
+            sizes="(min-width: 1152px) 384px, (min-width: 832px) 40vw, 100vw"
+            className={
+              event.cover
+                ? "object-cover object-[54%_46%]"
+                : "object-contain p-[20%]"
+            }
           />
+        </div>
+      )}
+      <div
+        className={
+          featured
+            ? "self-center px-5 py-6 sm:p-6 lg:px-11 lg:py-10"
+            : "min-w-0 flex-1 basis-72"
+        }
+      >
+        <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[15px] font-semibold text-cobalt normal-case">
+          <time dateTime={event.date}>{date}</time>
+          {event.location && (
+            <span className="font-medium text-ink-soft min-[365px]:border-l min-[365px]:border-cobalt/30 min-[365px]:pl-3">
+              {event.location}
+            </span>
+          )}
+        </p>
+        <h2
+          className={`mt-2 font-semibold tracking-tight text-pretty wrap-break-word normal-case transition-colors group-hover:text-cobalt group-focus-visible:text-cobalt ${featured ? "text-2xl leading-tight lg:text-[2rem]" : "text-subheading"}`}
+        >
+          {event.title}
+        </h2>
+        {event.organizer && (
+          <p className="mt-1 text-base text-ink-soft">
+            Hosted by <span className="normal-case">{event.organizer}</span>
+          </p>
+        )}
+        {featured && event.description && (
+          <p className="mt-5 max-w-[56ch] text-base leading-relaxed text-pretty text-ink-soft normal-case">
+            {event.description}
+          </p>
+        )}
+        {event.time && (
+          <p className="mt-4 text-sm font-medium text-balance text-ink-soft normal-case">
+            {event.time}
+          </p>
+        )}
+        {event.url && featured && (
+          <span className="mt-6 inline-block font-semibold text-cobalt underline decoration-cobalt/35 underline-offset-4 transition-colors group-hover:decoration-cobalt">
+            Event details
+          </span>
         )}
       </div>
+      {!featured && event.logo && (
+        <Image
+          alt=""
+          src={event.logo}
+          width={140}
+          height={55}
+          className="h-10 w-32 object-contain object-left"
+        />
+      )}
     </>
   );
 
-  if (!event.url) return <div className={ROW}>{content}</div>;
-
   return (
-    <Link
-      href={event.url}
-      {...(event.url.startsWith("http") && {
-        target: "_blank",
-        rel: "noreferrer",
-      })}
-      className={`${ROW} group transition duration-200 ease-out hover:border-cobalt/35 hover:bg-mist hover:shadow-xs`}
-    >
-      {content}
-    </Link>
+    <li>
+      {event.url ? (
+        <Link
+          href={event.url}
+          {...(event.url.startsWith("http") && {
+            target: "_blank",
+            rel: "noreferrer",
+          })}
+          className={`group bg-paper transition-colors hover:border-cobalt/40 hover:bg-mist/40 ${layout}`}
+        >
+          {content}
+        </Link>
+      ) : (
+        <div className={layout}>{content}</div>
+      )}
+      {event.required.length > 0 && (
+        <div className="mt-5">
+          <h3 className="mb-2 font-semibold">Required reading</h3>
+          <CitationList papers={event.required} />
+        </div>
+      )}
+      {event.optional.length > 0 && (
+        <div className="mt-5">
+          <h3 className="mb-2 font-semibold">Optional reading</h3>
+          <CitationList papers={event.optional} />
+        </div>
+      )}
+    </li>
   );
 }

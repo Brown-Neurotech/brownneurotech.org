@@ -79,6 +79,13 @@ async function loadFeed(page: Page) {
     }),
   );
   await page.goto("/opportunities");
+  await expect(page.getByRole("status")).toHaveText("4 listings");
+  await expect(page.getByRole("tab", { name: "For students" })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
+  await expect(page.getByRole("article")).toHaveCount(4);
+  await page.getByRole("tab", { name: "All listings" }).click();
   await expect(page.getByRole("status")).toHaveText("37 listings");
 }
 
@@ -256,7 +263,10 @@ test("desktop filter sidebar sticks below the navbar while listings scroll", asy
   expect(roleBox).not.toBeNull();
   expect(Math.abs(headerTextX - roleBox!.x)).toBeLessThan(1);
   await page.evaluate(() => window.scrollTo(0, 700));
-  await expect.poll(async () => (await sidebar.boundingBox())!.y).toBe(80);
+  const navbar = await page.getByRole("banner").boundingBox();
+  await expect
+    .poll(async () => (await sidebar.boundingBox())!.y)
+    .toBe(navbar!.height + 16);
   const before = (await sidebar.boundingBox())!.y;
   await page.evaluate(() => window.scrollTo(0, 1200));
   await expect.poll(async () => (await sidebar.boundingBox())!.y).toBe(before);
@@ -291,5 +301,12 @@ test("temporary feed errors have a retry and original-board fallback", async ({
     page.getByRole("link", { name: "Neurotech Jobs", exact: true }),
   ).toHaveAttribute("href", "https://heewonseo7.github.io/neurotech-jobs/");
   await page.getByRole("button", { name: "Try again" }).click();
+  await expect(page.getByRole("status")).toHaveText("4 listings");
+  await expect(page.getByRole("tab", { name: "For students" })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
+  await expect(page.getByRole("article")).toHaveCount(4);
+  await page.getByRole("tab", { name: "All listings" }).click();
   await expect(page.getByRole("status")).toHaveText("37 listings");
 });

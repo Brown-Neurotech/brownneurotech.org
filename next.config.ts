@@ -1,6 +1,31 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  redirects() {
+    return [
+      {
+        source: "/events/speaker-series",
+        destination: "/events",
+        permanent: false,
+      },
+      { source: "/programs", destination: "/#programs", permanent: false },
+      {
+        source: "/programs/workshops",
+        destination: "/#workshops",
+        permanent: false,
+      },
+      {
+        source: "/programs/projects",
+        destination: "/#projects",
+        permanent: false,
+      },
+      {
+        source: "/programs/reading-group",
+        destination: "/resources",
+        permanent: false,
+      },
+    ];
+  },
   images: {
     remotePatterns: [
       new URL(
@@ -20,7 +45,6 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   // Event pages read the YAML at runtime when their daily cache refreshes.
   outputFileTracingIncludes: {
-    "/programs/reading-group": ["./content/**/*.yaml"],
     "/events": ["./content/**/*.yaml"],
   },
   partialPrefetching: true,

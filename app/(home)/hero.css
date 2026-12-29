@@ -1,19 +1,6 @@
-.spectrum-header {
-  --color-paper: #0b0a10;
-  --color-ink: #fff;
-  --color-cobalt: #86e6ff;
-  --color-rule: rgb(255 255 255 / 0.1);
-}
-@media (min-width: 768px) {
-  .spectrum-header nav a {
-    font-size: clamp(1rem, 1.18vw, 1.125rem);
-    letter-spacing: -0.018em;
-    padding-block: 12px;
-  }
-}
 .spectrum {
-  --night: #0b0a10;
-  --ice: #86e6ff;
+  --night: var(--color-night);
+  --ice: var(--color-ice);
   isolation: isolate;
   position: relative;
   overflow: hidden;
@@ -77,8 +64,7 @@
 .spectrum-copy a:hover {
   background: #d0f5ff;
 }
-.spectrum-copy a:focus-visible,
-.spectrum-header :focus-visible {
+.spectrum-copy a:focus-visible {
   outline: 2px solid #86e6ff;
   outline-offset: 5px;
 }
@@ -123,7 +109,7 @@ html:not([data-boot="cortex"])
   }
   html[data-boot="cortex"]
     :where(
-      .spectrum-header,
+      .site-header,
       .spectrum-copy h1 span,
       .spectrum-copy p,
       .spectrum-copy a
@@ -132,7 +118,7 @@ html:not([data-boot="cortex"])
   }
   html[data-boot="cortex"][data-formed]
     :where(
-      .spectrum-header,
+      .site-header,
       .spectrum-copy h1 span,
       .spectrum-copy p,
       .spectrum-copy a
