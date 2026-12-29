@@ -243,20 +243,39 @@ test("following the hero link after skipping navigation returns to the cortex", 
   await expect(page.locator("html")).toHaveAttribute("data-boot", "skip");
 });
 
-test("one cortex intro per tab without a second loading screen", async ({
+test("the cortex intro replays on homepage reload without a second loader", async ({
   page,
 }) => {
   const requests: string[] = [];
   page.on("request", (r) => requests.push(r.url()));
   await page.goto("/");
-  await expect(page.locator("html")).toHaveAttribute("data-boot", "cortex");
-  await expect(page.locator("html")).toHaveAttribute("data-boot", "skip");
-  await expect(page.locator("#hero-heading")).toBeVisible();
+  async function expectIntro() {
+    const root = page.locator("html");
+    await expect(root).toHaveAttribute("data-boot", "cortex");
+    await expect(page.locator(".boot-loader")).toBeHidden();
+    await expect(root).toHaveAttribute("data-formed", "");
+    await expect(root).toHaveAttribute("data-boot", "skip");
+    await expect(page.locator("#hero-heading")).toBeVisible();
+  }
+  await expectIntro();
+  await page.reload();
+  await expectIntro();
   await expect(page.locator(".spectrum button")).toHaveCount(0);
   expect(requests.some((url) => url.endsWith(".glb"))).toBe(false);
+  await expect(page.locator(".boot-loader")).toHaveCount(0);
+});
+
+test("refresh respects section links and reduced motion", async ({ page }) => {
+  await page.goto("/#programs");
+  await expect(page.locator(".boot-loader")).toHaveCount(0);
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-boot", "skip");
-  await expect(page.locator(".boot-loader")).toHaveCount(0);
+  await expect(page.locator("#programs")).toBeInViewport();
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-boot", "skip");
+  await expect(page.locator("#hero-heading")).toBeVisible();
 });
 
 test("the loading screen clears on an interior page", async ({ page }) => {
@@ -264,6 +283,9 @@ test("the loading screen clears on an interior page", async ({ page }) => {
   await expect(page.locator(".boot-loader")).toHaveCount(0, {
     timeout: 15_000,
   });
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-boot", "skip");
+  await expect(page.locator(".boot-loader")).toBeHidden();
 });
 
 test("the about dropdown links to the club, activities and people", async ({
