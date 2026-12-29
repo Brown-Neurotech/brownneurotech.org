@@ -51,6 +51,7 @@ export type ClubEvent = {
   url?: string;
   /** Organizer logo, as a path under public/. */
   logo?: string;
+  cover?: string;
   /** Highlighted where a page features one event; the events list itself is plain chronology. */
   featured: boolean;
   /** Reading group only, listed in YAML as paper ids from content/papers/. */
@@ -133,8 +134,17 @@ function toEvent(file: string, now: Date): ClubEvent {
   if (!isTimeZone(timezone))
     throw new ContentError(`${at}: "timezone" must be an IANA time zone`);
   const logo = optionalText(fields, "logo", at);
-  if (logo && !logo.startsWith("/"))
-    throw new ContentError(`${at}: "logo" must be a path under /public`);
+  const cover = optionalText(fields, "cover", at);
+  for (const [key, path] of Object.entries({ logo, cover })) {
+    if (
+      path &&
+      (!path.startsWith("/") ||
+        path.startsWith("//") ||
+        path.includes("..") ||
+        path.includes("\\"))
+    )
+      throw new ContentError(`${at}: "${key}" must be a path under /public`);
+  }
   if (fields.featured !== undefined && typeof fields.featured !== "boolean") {
     throw new ContentError(`${at}: "featured" must be true or false`);
   }
@@ -153,6 +163,7 @@ function toEvent(file: string, now: Date): ClubEvent {
     description: optionalText(fields, "description", at),
     url: optionalText(fields, "url", at),
     logo,
+    cover,
     featured: fields.featured === true,
     required: readings(fields, "required", at),
     optional: readings(fields, "optional", at),

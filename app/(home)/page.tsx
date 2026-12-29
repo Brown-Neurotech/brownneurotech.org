@@ -1,18 +1,15 @@
-import PageContainer from "@/components/PageContainer";
+import { getPapers } from "@/lib/papers";
 import Hero from "./Hero";
-import HomeMission from "./HomeMission";
-import SignalPath from "./signal-path/SignalPath";
+import Demo from "./Demo";
 import WhatWeDo from "./WhatWeDo";
 
 export default function HomePage() {
+  const study = getPapers().get("willett-2023");
   return (
-    <div className="-mt-[74px] md:-mt-[84px]">
+    <div className="-mt-header">
       <Hero />
-      <PageContainer className="flex flex-col gap-module pt-stage pb-stage">
-        <HomeMission />
-        <WhatWeDo />
-        <SignalPath />
-      </PageContainer>
+      <Demo study={study?.openAccessUrl ?? study?.url} />
+      <WhatWeDo />
     </div>
   );
 }

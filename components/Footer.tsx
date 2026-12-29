@@ -2,8 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import PageContainer from "./PageContainer";
 
-/** Without an `href`, the icon shows but isn't a link. */
-const LINKS = [
+const SOCIALS = [
   {
     label: "GitHub",
     href: "https://github.com/Brown-Neurotech",
@@ -15,18 +14,8 @@ const LINKS = [
     ),
   },
   {
-    label: "Email",
-    href: "",
-    icon: (
-      <>
-        <rect x="2.5" y="4.5" width="19" height="15" rx="2" />
-        <path d="m3 6.5 9 6.5 9-6.5" />
-      </>
-    ),
-  },
-  {
     label: "LinkedIn",
-    href: "",
+    href: "https://www.linkedin.com/company/brown-neurotech/",
     icon: (
       <>
         <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z" />
@@ -35,73 +24,55 @@ const LINKS = [
       </>
     ),
   },
-  {
-    label: "Instagram",
-    href: "",
-    icon: (
-      <>
-        <rect x="2.5" y="2.5" width="19" height="19" rx="5" />
-        <circle cx="12" cy="12" r="4.25" />
-        <path d="M17.5 6.5h.01" />
-      </>
-    ),
-  },
 ];
-
-const ICON_BOX = "flex size-11 items-center justify-center text-white/70";
 
 export default function Footer() {
   return (
-    <footer className="bg-navy text-white">
-      <PageContainer className="flex flex-col items-center py-10 text-center">
+    <footer className="bg-[#111321] bg-[url(/images/spike-trains.svg)] bg-size-[167%_100%] bg-center bg-no-repeat text-white sm:bg-size-[125%_100%] lg:bg-size-[100%_100%]">
+      <PageContainer className="flex flex-col items-center py-10 text-center md:py-12">
         <Link href="/" className="focus-visible:outline-white">
           <Image
             src="/logo-white.svg"
             alt="Brown Neurotech home"
-            width={210}
-            height={59}
+            width={170}
+            height={50}
+            className="h-auto w-36 md:w-[166px]"
           />
         </Link>
-
-        <ul className="mt-3 flex gap-2">
-          {LINKS.map(({ label, href, icon }) => {
-            const glyph = (
-              <svg
-                aria-hidden
-                viewBox="0 0 24 24"
-                className="size-6 fill-none stroke-current"
-                strokeWidth={1.5}
-                strokeLinecap="round"
-                strokeLinejoin="round"
+        <ul className="my-3 flex gap-2 text-white/85">
+          {SOCIALS.map(({ label, href, icon }) => (
+            <li key={href}>
+              <a
+                href={href}
+                aria-label={label}
+                className="grid size-11 place-items-center transition-colors hover:text-ice focus-visible:outline-white"
+                target="_blank"
+                rel="noopener noreferrer"
               >
-                {icon}
-              </svg>
-            );
-            return href ? (
-              <li key={label}>
-                <a
-                  href={href}
-                  target={href.startsWith("https:") ? "_blank" : undefined}
-                  aria-label={label}
-                  className={`${ICON_BOX} transition-colors hover:text-white focus-visible:outline-white`}
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 24 24"
+                  className="size-[21px] fill-none stroke-current"
+                  strokeWidth={1.65}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
                 >
-                  {glyph}
-                </a>
-              </li>
-            ) : (
-              <li key={label} aria-hidden className={ICON_BOX}>
-                {glyph}
-              </li>
-            );
-          })}
+                  {icon}
+                </svg>
+              </a>
+            </li>
+          ))}
         </ul>
-
-        <p className="mt-3 text-sm text-white/70 normal-case">
-          © 2026 Brown Neurotech
-        </p>
-        <p className="mt-1 text-[15px] text-white/90 normal-case">
-          Crafted by Heewon Seo, Youwei Zhen, and Aida Abkenova with ❤️
-        </p>
+        <div className="space-y-1.5 text-sm leading-relaxed text-balance normal-case">
+          <p className="text-white/70">© 2026 Brown Neurotech</p>
+          <p className="text-white/90">
+            Crafted by Heewon&nbsp;Seo, Youwei&nbsp;Zhen, and Aida&nbsp;Abkenova
+            with&nbsp;
+            <span role="img" aria-label="love">
+              ❤️
+            </span>
+          </p>
+        </div>
       </PageContainer>
     </footer>
   );

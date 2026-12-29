@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { memo, useEffect, useMemo, useRef, useState } from "react";
 import CasedText from "@/components/CasedText";
+import DirectoryTabs from "@/components/DirectoryTabs";
 import FilterSelect from "./FilterSelect";
 import {
   CATEGORIES,
@@ -21,6 +22,11 @@ import {
 } from "./opportunities";
 
 const PAGE_SIZE = 30;
+const tabs = [
+  { id: "student", label: "For students" },
+  { id: "all", label: "All listings" },
+] as const;
+const studentCategories: Category[] = ["intern", "entry", "program", "reu"];
 const SORT_OPTIONS = [
   {
     value: "latest",
@@ -32,7 +38,7 @@ const SORT_OPTIONS = [
 const LINK =
   "font-medium text-cobalt underline decoration-cobalt/40 underline-offset-4 hover:decoration-cobalt";
 const COLUMNS =
-  "grid min-w-0 gap-x-5 gap-y-3 @min-[780px]:grid-cols-[minmax(0,2.3fr)_minmax(0,1.15fr)_minmax(0,1.1fr)_minmax(0,1fr)]";
+  "grid min-w-0 gap-x-4 @min-[540px]:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_7.25rem] @min-[742px]:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1.12fr)_minmax(7.25rem,0.8fr)]";
 const PAGE_BUTTON =
   "min-h-11 rounded-md border border-rule bg-white px-4 py-2 text-sm font-medium text-ink hover:border-cobalt hover:text-cobalt disabled:cursor-default disabled:bg-mist disabled:text-ink-faint";
 
@@ -52,7 +58,7 @@ function OrganizationLogo({ row }: { row: Opportunity }) {
   return (
     <span
       aria-hidden="true"
-      className="relative grid size-10 shrink-0 place-items-center overflow-hidden rounded-md border border-rule bg-white text-xs font-semibold text-ink-faint"
+      className="relative grid size-10 shrink-0 place-items-center overflow-hidden rounded-lg border border-rule bg-mist text-sm font-semibold text-cobalt-mid"
     >
       {initials}
       {row.logo && !failed && (
@@ -65,7 +71,7 @@ function OrganizationLogo({ row }: { row: Opportunity }) {
           loading="lazy"
           referrerPolicy="no-referrer"
           onError={() => setFailed(true)}
-          className="absolute inset-0.5 size-9 bg-white object-contain p-0.5"
+          className={`absolute inset-0 size-full object-contain p-1 ${row.host === "Neurable" ? "bg-navy" : "bg-white"}`}
         />
       )}
     </span>
@@ -85,47 +91,47 @@ const OpportunityRow = memo(function OpportunityRow({
     .filter((flag) => !row.location.toLowerCase().includes(flag.toLowerCase()));
   return (
     <article
-      className={`${COLUMNS} grid-cols-2 items-start border-b border-rule px-4 py-4 last:border-b-0 hover:bg-mist/65 sm:px-5 normal-case @min-[480px]:grid-cols-3`}
+      className={`${COLUMNS} group relative grid-cols-[1fr_auto] items-start gap-y-2 border-b border-rule py-5 text-[15px] text-ink-soft normal-case transition-colors hover:bg-mist/70 has-[:focus-visible]:bg-mist sm:px-3`}
     >
-      <div className="col-span-2 flex min-w-0 items-start gap-3 @min-[480px]:col-span-3 @min-[780px]:col-span-1">
+      <div className="col-span-full flex min-w-0 items-start gap-3 @min-[540px]:col-span-1">
         <OrganizationLogo row={row} />
         <div className="min-w-0">
-          <h2 className="text-base leading-snug font-semibold wrap-break-word text-ink">
+          <h2 className="text-[17px] leading-snug font-semibold tracking-[-0.018em] wrap-break-word text-ink transition-colors group-hover:text-cobalt">
             <a
               href={row.url}
               target="_blank"
               rel="noreferrer"
-              className="hover:text-cobalt hover:underline hover:underline-offset-4"
+              className="after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-cobalt"
             >
               {row.title}
             </a>
           </h2>
-          <p className="mt-1 text-[15px] wrap-break-word text-ink-faint">
-            {row.host}
-          </p>
+          <p className="mt-0.5 wrap-break-word">{row.host}</p>
         </div>
       </div>
-      <div className="min-w-0 text-[15px] wrap-break-word">
-        <p className="@min-[780px]:hidden mb-0.5 text-xs font-medium text-ink-faint">
-          Location
-        </p>
+      <div className="col-span-full min-w-0 wrap-break-word text-sm @min-[540px]:col-span-1 @min-[540px]:@max-[742px]:row-start-2 @min-[540px]:@max-[742px]:pl-[3.25rem] @min-[742px]:text-[15px]">
+        <span className="sr-only">Location </span>
         {row.location || "See listing"}
         {flags.length > 0 && (
-          <p className="mt-1 text-sm text-ink-faint">{flags.join(", ")}</p>
+          <span className="text-sm text-ink-faint @min-[742px]:mt-1 @min-[742px]:block">
+            {" "}
+            {flags.join(", ")}
+          </span>
         )}
       </div>
-      <div className="min-w-0 text-[15px] wrap-break-word">
-        <p className="@min-[780px]:hidden mb-0.5 text-xs font-medium text-ink-faint">
-          Type / discipline
-        </p>
-        {typeLabel(row)}
+      <div className="min-w-0 wrap-break-word">
+        <span className="font-medium text-ink">{typeLabel(row)}</span>
         {row.track && (
-          <p className="mt-1 text-sm text-ink-faint">{row.track}</p>
+          <p className="mt-0.5 text-sm text-ink-faint">{row.track}</p>
         )}
       </div>
-      <div className="col-span-2 min-w-0 text-[15px] wrap-break-word tabular-nums @min-[480px]:col-span-1">
-        <p className="mb-0.5 text-[13px] font-medium text-ink-faint">{label}</p>
-        {value}
+      <div className="min-w-0 max-w-36 text-right wrap-break-word tabular-nums @min-[540px]:max-w-none @min-[540px]:text-left">
+        <p
+          className={`text-sm font-medium ${label === "Deadline" ? "text-cobalt" : "text-ink-faint"}`}
+        >
+          {label}
+        </p>
+        <p className="mt-0.5 text-ink">{value}</p>
         {detail && <p className="mt-1 text-sm text-ink-faint">{detail}</p>}
       </div>
     </article>
@@ -133,6 +139,11 @@ const OpportunityRow = memo(function OpportunityRow({
 });
 
 function Listings({ feed }: { feed: OpportunityFeed }) {
+  const [scope, setScope] = useState<(typeof tabs)[number]["id"]>(() =>
+    feed.listings.some((row) => studentCategories.includes(row.category))
+      ? "student"
+      : "all",
+  );
   const [categories, setCategories] = useState<Category[]>([]);
   const [discipline, setDiscipline] = useState("");
   const [sort, setSort] = useState<SortOrder>("latest");
@@ -140,24 +151,34 @@ function Listings({ feed }: { feed: OpportunityFeed }) {
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const resultStart = useRef<HTMLDivElement>(null);
 
+  const listings = useMemo(
+    () =>
+      scope === "all"
+        ? feed.listings
+        : feed.listings.filter((row) =>
+            studentCategories.includes(row.category),
+          ),
+    [scope, feed],
+  );
   const counts = useMemo(() => {
     const count = new Map<Category, number>();
-    for (const row of feed.listings)
+    for (const row of listings)
       count.set(row.category, (count.get(row.category) ?? 0) + 1);
     return count;
-  }, [feed]);
+  }, [listings]);
   const disciplines = useMemo(
     () => [
       { value: "", label: "All disciplines" },
-      ...Array.from(
-        new Set(feed.listings.map((row) => row.track).filter(Boolean)),
-      )
+      ...Array.from(new Set(listings.map((row) => row.track).filter(Boolean)))
         .sort((a, b) => a.localeCompare(b))
         .map((value) => ({ value, label: value })),
     ],
-    [feed],
+    [listings],
   );
-  const sorted = useMemo(() => sortOpportunities(feed, sort), [feed, sort]);
+  const sorted = useMemo(
+    () => sortOpportunities({ updated: feed.updated, listings }, sort),
+    [feed.updated, listings, sort],
+  );
   const results = useMemo(
     () =>
       sorted.filter(
@@ -167,6 +188,7 @@ function Listings({ feed }: { feed: OpportunityFeed }) {
       ),
     [categories, discipline, sorted],
   );
+  const count = `${results.length} ${results.length === 1 ? "listing" : "listings"}`;
   const pages = Math.max(1, Math.ceil(results.length / PAGE_SIZE));
   const currentPage = Math.min(page, pages);
   const offset = (currentPage - 1) * PAGE_SIZE;
@@ -175,8 +197,13 @@ function Listings({ feed }: { feed: OpportunityFeed }) {
 
   function resetPage() {
     setPage(1);
-    if ((resultStart.current?.getBoundingClientRect().top ?? 80) < 80) {
-      resultStart.current?.scrollIntoView({ block: "start" });
+    const start = resultStart.current;
+    if (
+      start &&
+      start.getBoundingClientRect().top <
+        parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)
+    ) {
+      start.scrollIntoView({ block: "start" });
     }
   }
 
@@ -194,168 +221,192 @@ function Listings({ feed }: { feed: OpportunityFeed }) {
   }
 
   return (
-    <section
-      aria-label="Neurotechnology opportunities"
-      className="grid gap-5 lg:grid-cols-[13.5rem_minmax(0,1fr)] lg:items-start lg:gap-6"
-    >
-      <aside
-        aria-label="Filters"
-        className="relative z-10 min-w-0 rounded-xl border border-rule bg-white lg:sticky lg:top-20 lg:self-start [@media(max-height:600px)]:static"
-      >
-        <div className="flex items-center justify-between gap-3 px-4 lg:pt-4">
-          <h2 className="hidden text-base font-semibold lg:block">Filters</h2>
-          <button
-            type="button"
-            aria-expanded={mobileFiltersOpen}
-            aria-controls="opportunity-filters"
-            className="flex min-h-12 flex-1 items-center gap-2 text-left text-base font-semibold lg:hidden"
-            onClick={() => setMobileFiltersOpen((open) => !open)}
-          >
-            Filters{filterCount > 0 && ` (${filterCount})`}
-            <span
-              aria-hidden="true"
-              className={`size-2 border-r border-b border-current ${mobileFiltersOpen ? "rotate-[225deg]" : "-translate-y-0.5 rotate-45"}`}
-            />
-          </button>
-          <button
-            type="button"
-            onClick={reset}
-            disabled={!filterCount}
-            className={`${LINK} min-h-8 text-xs disabled:text-ink-faint disabled:no-underline`}
-          >
-            Clear filters
-          </button>
-        </div>
-        <div
-          id="opportunity-filters"
-          className={`${mobileFiltersOpen ? "block" : "hidden"} space-y-5 px-4 pb-4 lg:block lg:pt-3`}
-        >
-          <fieldset className="min-w-0">
-            <legend className="mb-1 text-sm font-semibold text-ink-soft">
-              Opportunity type
-            </legend>
-            {CATEGORIES.filter(([id]) => counts.get(id)).map(([id, label]) => (
-              <label
-                key={id}
-                className="flex min-h-9 cursor-pointer items-center gap-2 rounded-md text-sm hover:text-cobalt"
-              >
-                <input
-                  type="checkbox"
-                  checked={categories.includes(id)}
-                  onChange={(event) => {
-                    const checked = event.currentTarget.checked;
-                    setCategories((current) =>
-                      checked
-                        ? [...current, id]
-                        : current.filter((item) => item !== id),
-                    );
-                    resetPage();
-                  }}
-                  className="size-4 shrink-0 cursor-pointer accent-cobalt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt"
-                />
-                <span className="min-w-0 flex-1">
-                  <CasedText>{label}</CasedText>
-                </span>
-                <span className="text-xs tabular-nums text-ink-faint">
-                  {counts.get(id)}
-                </span>
-              </label>
-            ))}
-          </fieldset>
-          <div className="space-y-4 border-t border-rule pt-4">
-            <FilterSelect
-              label="Discipline"
-              value={discipline}
-              options={disciplines}
-              onChange={(value) => {
-                setDiscipline(value);
-                resetPage();
-              }}
-            />
-            <FilterSelect<SortOrder>
-              label="Sort by"
-              value={sort}
-              options={SORT_OPTIONS}
-              onChange={(value) => {
-                setSort(value);
-                resetPage();
-              }}
-            />
-          </div>
-        </div>
-      </aside>
-      <div className="min-w-0">
-        <div
-          ref={resultStart}
-          tabIndex={-1}
-          className="flex min-h-10 scroll-mt-20 flex-wrap items-baseline justify-between gap-2 pb-3 text-sm outline-none"
-        >
+    <DirectoryTabs
+      label="Opportunities"
+      tabs={tabs}
+      value={scope}
+      onChange={(value) => {
+        setScope(value);
+        reset();
+      }}
+      note={
+        <div className="hidden items-baseline gap-3 pb-2 text-sm sm:flex">
           <p role="status" className="font-semibold text-ink">
-            {results.length} {results.length === 1 ? "listing" : "listings"}
+            {count}
           </p>
           {feed.updated && (
-            <p className="text-ink-faint normal-case">
+            <p className="border-l border-rule pl-3 text-ink-faint normal-case">
               Updated {formatDate(feed.updated)}
             </p>
           )}
         </div>
-        <div className="@container overflow-visible rounded-xl border border-rule bg-white">
-          <div
-            aria-hidden="true"
-            className={`${COLUMNS} hidden rounded-t-xl border-b border-rule bg-white px-4 py-3 text-[15px] font-semibold text-ink sm:px-5 @min-[780px]:grid`}
-          >
-            <span className="pl-[3.25rem]">Role / organization</span>
-            <span>Location</span>
-            <span>Type / discipline</span>
-            <span>Date</span>
+      }
+    >
+      <section
+        aria-label="Neurotechnology opportunities"
+        className="grid gap-5 lg:grid-cols-[13.5rem_minmax(0,1fr)] lg:items-start lg:gap-10"
+      >
+        <aside
+          aria-label="Filters"
+          className="relative z-10 min-w-0 rounded-lg bg-mist lg:sticky lg:bg-transparent lg:top-sticky lg:self-start [@media(max-height:600px)]:static"
+        >
+          <div className="flex items-center justify-between gap-3 px-4 lg:min-h-11 lg:border-b lg:border-rule lg:px-0 lg:pb-2">
+            <h2 className="hidden text-base font-semibold lg:block">Filters</h2>
+            <button
+              type="button"
+              aria-expanded={mobileFiltersOpen}
+              aria-controls="opportunity-filters"
+              className="flex min-h-12 flex-1 items-center gap-2 text-left text-base font-semibold lg:hidden"
+              onClick={() => setMobileFiltersOpen((open) => !open)}
+            >
+              Filters{filterCount > 0 && ` (${filterCount})`}
+              <span
+                aria-hidden="true"
+                className={`size-2 border-r border-b border-current ${mobileFiltersOpen ? "rotate-[225deg]" : "-translate-y-0.5 rotate-45"}`}
+              />
+            </button>
+            <button
+              type="button"
+              onClick={reset}
+              disabled={!filterCount}
+              className={`${LINK} min-h-8 text-sm disabled:text-ink-faint disabled:no-underline`}
+            >
+              Clear filters
+            </button>
           </div>
-          {results.length ? (
-            <div aria-label="Listings" role="region">
-              {results.slice(offset, offset + PAGE_SIZE).map((row) => (
-                <OpportunityRow
-                  key={row.key}
-                  row={row}
-                  updated={feed.updated}
-                />
-              ))}
+          <div
+            id="opportunity-filters"
+            className={`${mobileFiltersOpen ? "block" : "hidden"} space-y-5 px-4 pb-4 lg:block lg:px-0 lg:pt-4`}
+          >
+            <fieldset className="min-w-0">
+              <legend className="mb-1.5 text-[15px] font-semibold text-ink">
+                Type
+              </legend>
+              {CATEGORIES.filter(([id]) => counts.get(id)).map(
+                ([id, label]) => (
+                  <label
+                    key={id}
+                    className="flex min-h-10 cursor-pointer items-center gap-2.5 rounded-md text-[15px] hover:text-cobalt"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={categories.includes(id)}
+                      onChange={(event) => {
+                        const checked = event.currentTarget.checked;
+                        setCategories((current) =>
+                          checked
+                            ? [...current, id]
+                            : current.filter((item) => item !== id),
+                        );
+                        resetPage();
+                      }}
+                      className="size-4 shrink-0 cursor-pointer accent-cobalt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt"
+                    />
+                    <span className="min-w-0 flex-1">
+                      <CasedText>{label}</CasedText>
+                    </span>
+                    <span className="text-sm tabular-nums text-ink-faint">
+                      {counts.get(id)}
+                    </span>
+                  </label>
+                ),
+              )}
+            </fieldset>
+            <div className="space-y-4 border-t border-rule pt-4">
+              <FilterSelect
+                label="Discipline"
+                value={discipline}
+                options={disciplines}
+                onChange={(value) => {
+                  setDiscipline(value);
+                  resetPage();
+                }}
+              />
+              <FilterSelect<SortOrder>
+                label="Sort by"
+                value={sort}
+                options={SORT_OPTIONS}
+                onChange={(value) => {
+                  setSort(value);
+                  resetPage();
+                }}
+              />
             </div>
-          ) : (
-            <p className="px-5 py-12 text-center text-sm text-ink-faint">
-              No matching listings.
-            </p>
+          </div>
+        </aside>
+        <div className="min-w-0">
+          <div
+            ref={resultStart}
+            tabIndex={-1}
+            className="@container outline-none"
+          >
+            <div
+              aria-hidden="true"
+              className={`${COLUMNS} hidden min-h-11 items-center border-b border-rule px-3 pb-2 text-[15px] font-semibold text-ink @min-[540px]:grid`}
+            >
+              <span className="pl-[3.25rem]">Role / organization</span>
+              <span className="hidden @min-[742px]:inline">Location</span>
+              <span>Type</span>
+              <span>Date</span>
+            </div>
+            <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1 border-b border-rule pb-2 sm:hidden">
+              <p role="status" className="font-semibold">
+                {count}
+              </p>
+              {feed.updated && (
+                <p className="text-xs text-ink-faint normal-case">
+                  Updated {formatDate(feed.updated)}
+                </p>
+              )}
+            </div>
+            {results.length ? (
+              <div aria-label="Listings" role="region">
+                {results.slice(offset, offset + PAGE_SIZE).map((row) => (
+                  <OpportunityRow
+                    key={row.key}
+                    row={row}
+                    updated={feed.updated}
+                  />
+                ))}
+              </div>
+            ) : (
+              <p className="px-5 py-12 text-center text-sm text-ink-faint">
+                No matching listings.
+              </p>
+            )}
+          </div>
+          {pages > 1 && (
+            <nav
+              aria-label="Listing pages"
+              className="mt-4 flex flex-wrap items-center justify-between gap-3 text-sm text-ink-faint"
+            >
+              <p>
+                {offset + 1}–{Math.min(offset + PAGE_SIZE, results.length)} of{" "}
+                {results.length}
+              </p>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  className={PAGE_BUTTON}
+                  disabled={currentPage === 1}
+                  onClick={() => changePage(currentPage - 1)}
+                >
+                  Previous
+                </button>
+                <button
+                  type="button"
+                  className={PAGE_BUTTON}
+                  disabled={currentPage === pages}
+                  onClick={() => changePage(currentPage + 1)}
+                >
+                  Next
+                </button>
+              </div>
+            </nav>
           )}
         </div>
-        {pages > 1 && (
-          <nav
-            aria-label="Listing pages"
-            className="mt-4 flex flex-wrap items-center justify-between gap-3 text-sm text-ink-faint"
-          >
-            <p>
-              {offset + 1}–{Math.min(offset + PAGE_SIZE, results.length)} of{" "}
-              {results.length}
-            </p>
-            <div className="flex gap-2">
-              <button
-                type="button"
-                className={PAGE_BUTTON}
-                disabled={currentPage === 1}
-                onClick={() => changePage(currentPage - 1)}
-              >
-                Previous
-              </button>
-              <button
-                type="button"
-                className={PAGE_BUTTON}
-                disabled={currentPage === pages}
-                onClick={() => changePage(currentPage + 1)}
-              >
-                Next
-              </button>
-            </div>
-          </nav>
-        )}
-      </div>
-    </section>
+      </section>
+    </DirectoryTabs>
   );
 }
 
@@ -396,7 +447,7 @@ export default function OpportunityDirectory() {
       {state.status === "ready" ? (
         <Listings feed={state.feed} />
       ) : (
-        <div className="rounded-xl border border-rule bg-white px-5 py-12 text-center text-sm text-ink-soft normal-case">
+        <div className="border-y border-rule bg-white px-5 py-12 text-center text-sm text-ink-soft normal-case">
           {state.status === "loading" ? (
             <p role="status">Loading opportunities…</p>
           ) : (
@@ -421,8 +472,8 @@ export default function OpportunityDirectory() {
       )}
       <div className="mt-5 flex flex-wrap justify-between gap-x-5 gap-y-2 text-xs leading-relaxed text-ink-faint normal-case">
         <p className="max-w-2xl">
-          Verify openings and deadlines on the official listing. NSF REU records
-          indicate funding, not application deadlines.
+          Confirm deadlines on each listing. NSF REU records show funding. Check
+          the host’s site for openings.
         </p>
         <p>
           Data from{" "}

@@ -1,5 +1,4 @@
 import Image from "next/image";
-import { SURFACE } from "@/components/Card";
 import type { TeamMember } from "@/lib/team";
 
 function initials(name: string) {
@@ -12,17 +11,15 @@ function initials(name: string) {
 export default function TeamCard({ member }: { member: TeamMember }) {
   return (
     <li>
-      <article
-        className={`${SURFACE} h-full p-4 transition ease-out hover:-translate-y-1 hover:border-cobalt/40 motion-reduce:hover:translate-y-0`}
-      >
-        <div className="relative flex aspect-square items-center justify-center overflow-hidden rounded-md bg-mist">
+      <article className="group">
+        <div className="relative flex aspect-square items-center justify-center overflow-hidden rounded-xl bg-mist">
           {member.photo ? (
             <Image
               src={member.photo}
               alt={`Portrait of ${member.name}`}
               fill
               sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
-              className="object-cover"
+              className="object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-[1.025]"
             />
           ) : (
             <span
@@ -33,7 +30,7 @@ export default function TeamCard({ member }: { member: TeamMember }) {
             </span>
           )}
         </div>
-        <h2 className="mt-4 text-xl font-medium text-ink normal-case">
+        <h2 className="mt-4 text-subheading text-ink normal-case">
           {member.name}
         </h2>
         <p className="mt-0.5 text-[15px] text-ink-soft">{member.position}</p>

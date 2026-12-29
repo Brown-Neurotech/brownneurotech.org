@@ -19,13 +19,13 @@ import {
  */
 
 const PAPER_CATEGORIES = [
-  { id: "foundations", title: "Foundations and Reviews" },
-  { id: "decoding", title: "Neural Decoding and Machine Learning" },
-  { id: "motor", title: "Motor Brain-Computer Interfaces" },
-  { id: "speech", title: "Speech and Communication" },
-  { id: "hardware", title: "Neural Interfaces and Hardware" },
-  { id: "sensory", title: "Sensory Feedback and Bidirectional BCIs" },
-  { id: "noninvasive", title: "Noninvasive Brain-Computer Interfaces" },
+  { id: "foundations", title: "Foundations" },
+  { id: "decoding", title: "Neural decoding" },
+  { id: "motor", title: "Motor control" },
+  { id: "speech", title: "Speech and communication" },
+  { id: "hardware", title: "Electrodes and hardware" },
+  { id: "sensory", title: "Sensory feedback" },
+  { id: "noninvasive", title: "Noninvasive interfaces" },
 ] as const;
 
 type PaperCategoryId = (typeof PAPER_CATEGORIES)[number]["id"];

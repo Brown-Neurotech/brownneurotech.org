@@ -1,8 +1,0 @@
-import type { Metadata } from "next";
-import ComingSoon from "@/components/ComingSoon";
-
-export const metadata: Metadata = { title: "Speaker Series" };
-
-export default function SpeakerSeriesPage() {
-  return <ComingSoon title="speaker series" />;
-}

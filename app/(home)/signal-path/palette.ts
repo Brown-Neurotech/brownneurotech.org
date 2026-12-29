@@ -28,7 +28,7 @@ export const HEATMAP_STOPS = [
 export const SPEECH_HIGHLIGHT = "#278B79";
 
 /** Background of the figure boxes; figures that need an opaque backing match it. */
-export const SURFACE = "#F7F9FC";
+export const SURFACE = "#FFFFFF";
 
 /** 256-entry RGB lookup table interpolated through `HEATMAP_STOPS`. */
 export function heatmapTable() {

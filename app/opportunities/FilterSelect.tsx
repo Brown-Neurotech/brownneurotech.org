@@ -64,7 +64,9 @@ export default function FilterSelect<T extends string>({
     if (bounds) {
       // Keep the menu inside the available viewport, including the sticky site nav.
       const below = window.innerHeight - bounds.bottom - 12;
-      const above = bounds.top - 76;
+      const above =
+        bounds.top -
+        parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop);
       const up = below < 240 && above > below;
       setPlacement({
         above: up,

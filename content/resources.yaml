@@ -1,0 +1,19 @@
+- name: MNE-Python
+  kind: Tutorial
+  url: https://mne.tools/stable/auto_tutorials/intro/10_overview.html
+  description: Plot and clean EEG recordings in Python.
+
+- name: OpenBCI GUI
+  kind: Guide
+  url: https://docs.openbci.com/Software/OpenBCISoftware/GUIDocs/
+  description: Connect a board, view live signals, and save a recording for analysis.
+
+- name: PhysioNet
+  kind: Dataset
+  url: https://physionet.org/content/eegmmidb/1.0.0/
+  description: Compare EEG during real and imagined hand movements.
+
+- name: DANDI Archive
+  kind: Repository
+  url: https://dandiarchive.org/
+  description: Find public neural recordings and notebooks that show how to work with them.

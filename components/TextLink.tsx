@@ -1,21 +1,20 @@
 import Link from "next/link";
 
-type TextLinkProps = {
-  href: string;
-  className?: string;
-  children: React.ReactNode;
-};
-
-/** The underlined cobalt link that closes a panel or passage, such as "Learn more". */
 export default function TextLink({
   href,
-  className = "",
   children,
-}: TextLinkProps) {
+}: {
+  href: string;
+  children: React.ReactNode;
+}) {
   return (
     <Link
       href={href}
-      className={`inline-block w-fit text-[15px] font-medium text-cobalt underline decoration-cobalt/40 underline-offset-4 transition-colors hover:decoration-cobalt ${className}`}
+      {...(href.startsWith("https://") && {
+        target: "_blank",
+        rel: "noreferrer",
+      })}
+      className="inline-block w-fit font-semibold text-cobalt underline decoration-cobalt/35 underline-offset-4 transition-colors hover:decoration-cobalt"
     >
       {children}
     </Link>

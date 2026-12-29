@@ -7,7 +7,7 @@ import { clamp01, smoothstep, type Clock } from "./timeline";
 
 /** Typed one per cycle; keep each to eight words or fewer. */
 const SENTENCES = [
-  "It's good to hear my voice again.",
+  "Let’s get coffee after class.",
   "Can we go outside this afternoon?",
   "Thank you for being here with me.",
   "I want to tell you about my day.",
